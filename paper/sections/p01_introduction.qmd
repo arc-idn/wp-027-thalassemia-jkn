@@ -1,0 +1,47 @@
+# Introduction {#sec-intro}
+
+## Thalassaemia and the inherited haemolytic anaemias {#sec-intro-disease}
+
+Thalassaemia is an inherited haemoglobin disorder and one of the world's most common monogenic diseases, with severe forms requiring lifelong care [@taher2018; @farmakis2022]. More than `r N$wea_births$text` children are born each year with a severe inherited haemoglobin disorder, and about `r N$wea_lmic$text` of the births occur in low- or middle-income countries [@weatherall2010]. As infant and childhood mortality falls in low- and middle-income countries, children who might once have died undiagnosed survive and need treatment, so the health burden is rising [@weatherall2010].
+
+Severe thalassaemia requires regular blood transfusion and iron chelation, with splenectomy for selected patients, and iron from transfusions injures several organs [@taher2018; @farmakis2022]. A systematic review of patients with transfusion-dependent beta-thalassaemia in six high-income countries found that `r N$betts_lo$text` to `r N$betts_hi$text` of patients with two beta-thalassaemia mutations received regular transfusions at intervals of 2 to 4 weeks [@betts2020]. Patients receiving regular transfusion therefore appear in hospital records many times each year.
+
+Indonesia lies on the thalassaemia belt. About `r N$wah_beta$text` of the population carry beta-thalassaemia, about `r N$wah_alpha$text` carry alpha-thalassaemia, and about `r N$wah_births$text` babies are born each year with beta-thalassaemia major [@wahidiyat2022]. Southeast Asia has the most complex thalassaemia genotypes in the world, including haemoglobin E combined with beta-thalassaemia [@fucharoen2011]. In Indonesia, the national health insurance pays for blood transfusion and iron chelation, and the financial burden is rising as life expectancy rises [@wahidiyat2022]. A registry study at one university hospital in Indonesia reported iron chelation as the most expensive component of care and cardiomyopathy, diabetes mellitus, delayed puberty and malnutrition as the most common complications [@sari2024].
+
+Prevention is the recommended way to reduce the burden, and carrier screening is the means of prevention [@fucharoen2011; @wahidiyat2021]. In Indonesia, prevention is poorly regulated and screening has mostly been occasional [@wahidiyat2021; @susanah2022]. A review of prevention programmes in 14 Asian countries found structured programmes in a few countries and fragmented services in many others [@angastiniotis2026].
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is Indonesia's route to universal health coverage and pays for primary care and hospital services [@agustina2019]. The Ministry of Health lists thalassaemia as a catastrophic disease covered by JKN [@kemenkes2017]. BPJS Kesehatan, the JKN administrator, releases claims from a sample of members for research [@fatimah2025]. Hospital claims record each admission and outpatient visit, including the diagnosis, length of stay, claim package and amount paid. Primary-care claims record each contact. The membership file records each member's segment, residence and year of death.
+
+Claims record contacts only when services file a claim. The claims do not record thalassaemia type or gene variant, haemoglobin or ferritin values, blood units given or iron chelators dispensed. People never diagnosed, people not enrolled and carriers without disease do not appear. A claims study therefore describes patients served by JKN, not thalassaemia in the population. The number of patients served is a lower bound on the number of people with the disease.
+
+Little is known from JKN claims about how many patients with thalassaemia and other hereditary haemolytic anaemias the scheme serves, who the patients are, where patients receive care, how much transfusion care patients receive, what care costs and whether access is equal across membership segments. The institute's national surveys measure haemoglobin, not haemoglobin disorders, so the surveys provide no community count of the disease for comparison with patients served.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first describes the number of patients served and how patient numbers changed. The second describes patient characteristics, and the third covers patient residence and registration for care. The fourth describes transfusion care recorded in the claims, and the fifth describes where patients receive care. The sixth covers hospital stays, deaths and other diseases, the seventh covers spending, and the eighth examines whether patients served are distributed equally across membership segments. The framework in @sec-framework explains what claims should show for each question and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with thalassaemia or another hereditary haemolytic anaemia does JKN serve each year, and how has the number changed from 2015 to 2024?",
+    "Who are the patients by age, sex, membership segment and ward class, and how do the patients differ from the members of JKN?",
+    "Where do the patients live, and where are the patients registered for care?",
+    "How much transfusion care do the patients receive, and how many patients depend on regular transfusion?",
+    "Where is the care delivered: in primary care, in hospital outpatient clinics or in admissions, in which hospitals, and after which referral?",
+    "What do the claims show about the stay in hospital, the deaths, the continuity of care and the other diseases of the patients?",
+    "What do the claims cost JKN, on which services, and how concentrated is the spending?",
+    "Are the patients served equally across membership segments?"),
+  `Evidence in Chapter 5` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Thalassaemia and the other hereditary haemolytic anaemias correspond to codes D56 (thalassaemia), D57 (sickle-cell disorders) and D58 (other hereditary haemolytic anaemias) of the tenth revision of the International Classification of Diseases (ICD-10) [@whoicd10]. *Source:* this study.
+
+The estimates describe patients and contacts in the regular sample, weighted to the national projection of JKN members, except where the paper reports sample counts. The paper does not estimate thalassaemia incidence or prevalence in Indonesia.

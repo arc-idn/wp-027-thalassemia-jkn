@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1: How many patients does JKN serve, and how has the number changed?** JKN served `r N$y24$text` weighted patients in 2024, at `r N$rate24$text` per 100,000 members, compared with `r N$y15$text` patients in 2015 at `r N$rate15$text` per 100,000 members. The number of patients rose by `r N$pat_rise$text` and JKN membership rose by `r N$mem_rise$text`, so the rate fell. The cohort holds `r N$n_pat$text` patients in the sample.
+
+**RQ2: Who are the patients?** Patients are younger than members, with `r N$paed_pct$text` younger than 18 years compared with `r N$t1_u18_gp$text` of members. Women also account for a higher share of patients (`r N$t1_fem$text`) than of members (`r N$t1_fem_gp$text`). The informal self-paying segment accounts for `r N$t1_pbpu$text` of patients and `r N$t1_pbpu_gp$text` of members.
+
+**RQ3: Where do the patients live, and where are the patients registered?** Java accounts for `r N$isl_java$text` of weighted patients and Sumatra for `r N$isl_sum$text`, and `r N$prov_java3$text` of patients live in West Java, East Java or Central Java. Of the membership records, `r N$mf_prov$text` show registration in the province of residence and `r N$mf_kab$text` in the district of residence.
+
+**RQ4: How much transfusion care do the patients receive?** The weighted count of transfusion packages rose from `r N$tf17$text` in 2017 to `r N$tf24$text` in 2024. Among patient-years with a package, the median was `r N$tf_med$text` packages. The share of transfused patients with eight or more packages in a year rose from `r N$dep17$text` to `r N$dep24$text`. A spleen procedure is recorded for `r N$splen_n$text` patients.
+
+**RQ5: Where is the care delivered?** Three of every four weighted patients have a hospital contact, and `r N$cov_fktp$text` have primary care alone. Of weighted hospital contacts, `r N$set_out$text` are outpatient visits and `r N$own_pub$text` are at public hospitals. Hospitals refer `r N$refr_hosp$text` of admissions with a recorded referring facility.
+
+**RQ6: What do the claims show about the stay, the deaths and the other diseases?** The median stay is `r N$los_med_d56$text` day for thalassaemia, a death is recorded for `r N$mort_pct$text` of the patients, and the case fatality of the admissions is `r N$cfr$text`. Diabetes is recorded for `r N$cm_dm$text` of patients and heart failure for `r N$cm_hf$text`.
+
+**RQ7: What do the claims cost JKN?** The verified amount of hospital claims was IDR `r N$cost24$text` billion in 2024 and IDR `r N$cost_total_tn$text` trillion over the ten years, with the costliest tenth of patients accounting for `r N$par10$text` of the amount.
+
+**RQ8: Are the patients served equally across membership segments?** No. The informal self-paying segment is served at `r N$icl_pbpu$text` times the mean rate of the subsidised segments, and the weighted rate of the segments that are not subsidised is `r N$icl_agg$text` times the rate of the subsidised segments. The gradient is steeper for the transfusion package and remains after age standardisation.

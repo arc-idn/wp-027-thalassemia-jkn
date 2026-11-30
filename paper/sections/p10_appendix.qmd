@@ -1,0 +1,109 @@
+# Appendix {.unnumbered}
+
+## A.1 Data checks and choices of the analysis {.unnumbered #sec-app-checks}
+
+The checks show how alternatives to five analytical choices retained in the tables affect the results.
+
+**One package appears under several spellings, so the table of packages with the highest amount lists the package in several rows.** The package table retains the recorded text. When spelling is ignored, the package for blood cell disorders of mild severity carries `r N$cbg_rbc$text` billion in `r N$cbg_rbc_n$text` claims, compared with the two table rows (@tbl-check-cbg). Claims from 2015 and 2016 carry a numeric code instead of text. The numeric codes account for IDR `r N$cbg_num_bil$text` billion across `r N$cbg_num_n$text` claims.
+
+```{r}
+#| label: tbl-check-cbg
+#| tbl-cap: "The six packages with the highest amount when the spelling of the text is ignored, and the claims with a numeric code. Unit: claims in the sample; billion IDR, weighted"
+# Table: packages with the spelling ignored. Reads the checks of R/10_checks.R; writes outputs/tables/check_cbg_merged.csv.
+tab(CK$cbg_merged, format.args = list(big.mark = ","), digits = 2)
+```
+
+*Note.* The spellings are counted after the removal of spaces and punctuation. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount (FKL48); weighted by PSTV15.
+
+**The shares of other diseases use all patients as the denominator, including patients seen only in primary care. The shares among hospital patients are higher.** The `r N$n_fktp_only$text` patients seen only in primary care have no recorded hospital diagnosis, so hospital claims cannot provide a code for the patients (@tbl-check-comorb). The share of diabetes is `r N$cm_dm_h$text` among hospital patients and `r N$cm_dm$text` among all patients, and the share of heart failure is `r N$cm_hf_h$text` and `r N$cm_hf$text`, respectively. The tables retain all patients as the denominator.
+
+```{r}
+#| label: tbl-check-comorb
+#| tbl-cap: "Patients with a code of another disease in a hospital claim, as a share of all patients and of the hospital patients. Unit: patients in the sample; per cent"
+# Table: shares of other diseases with two denominators. Reads the checks of R/10_checks.R; writes outputs/tables/check_comorb.csv.
+CKC <- CK$comorb; CKC[[1]] <- dl(CKC[[1]])
+tab(CKC, digits = 1)
+```
+
+*Note.* The table uses the groups in @fig-comorbid and includes the group of infection codes omitted from the figure. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**The aggregate inverse care law ratio agrees to two decimals whether calculated from the rounded rate in the table or the unrounded rate.** The rate table shows one decimal, and the equity method calls for unrounded rates (@tbl-check-icl). The rounded and unrounded rates give aggregate ratios of `r N$icl_agg$text` and `r N$icl_agg_u$text`, respectively, and PBPU ratios of `r N$icl_pbpu$text` and `r N$icl_pbpu_u$text`.
+
+```{r}
+#| label: tbl-check-icl
+#| tbl-cap: "Inverse care law ratios and rates on the rounded rate of the table and on the unrounded rate. Unit: ratio; patients per 100,000 members"
+# Table: inverse care law ratios, rounded and unrounded rates. Reads the checks of R/10_checks.R; writes outputs/tables/check_icl.csv.
+tab(CK$icl, digits = 2)
+```
+
+*Note.* The paper keeps the rounded rate. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The split of spending by package in 2015 and 2016 is not comparable with the split in later years because the transfusion package can be identified only from 2017.** The verified amount for 2015 and 2016 is IDR `r N$spend1516$text` billion, and the transfusion package accounts for IDR `r N$tf_bil_all$text` billion of the IDR `r N$spend1724$text` billion for 2017 to 2024 (@tbl-check-tf). The inpatient and outpatient categories in @fig-cost-cat include the transfusion claims from 2015 and 2016.
+
+```{r}
+#| label: tbl-check-tf
+#| tbl-cap: "Verified amount of the hospital claims and of the claims with a transfusion package, 2015-2016 and 2017-2024. Unit: billion IDR, weighted"
+# Table: spending in the years without package text. Reads the checks of R/10_checks.R; writes outputs/tables/check_tfsplit.csv.
+tab(CK$tfsplit, digits = 1, format.args = list(big.mark = ","))
+```
+
+*Note.* The transfusion package is a group of the hospital claim. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount (FKL48); weighted by PSTV15.
+
+**Province names come from codes in the membership file, and a few patients lack a recorded code.** The membership file has no province for `r N$prov_na$text` patients. Codes for the other patients range from 11 to 94, with 91 and 94 recorded for `r N$prov_9194$text` patients. No patient has a code for any of the four provinces created in the Papua region in 2022, so including the four province names in the analysis affects no figure. The paper names no district.
+
+## A.2 Corrections of this edition {.unnumbered #sec-app-corrections}
+
+Every number of the tables of the earlier edition is unchanged, and `r N$n_corr$text` statements and labels are corrected. @tbl-corrections gives each item in the earlier edition and in this edition.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against the earlier edition"
+# Table of the corrections, earlier edition to this edition. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Item = c("Diagnosis fields: what the first field alone would leave out", "Share of children among the members", "Women aged 18 to 39 years", "Geographic pattern of the patients",
+           "Continuity of care", "The dip of 2020 and 2021", "Cost of a patient: the term catastrophic", "Unit of the table of packages", "Rise of the patients who depend on transfusion",
+           "Splenectomy", "Iron chelation", "Inequality among the patients in hospital", "Deaths of transfused patients", "Patients who are young adults", "Labels of the exhibits"),
+  `Earlier edition` = c("Using the first diagnosis field alone would miss most of the burden", "About 30% of the members of JKN are younger than 18 years",
+                        "The peak of women aged 18 to 39 years partly reflects antenatal detection", "Consistent with an ethnically and geographically clustered carrier pattern and not an even disease",
+                        "The patients have a sustained chronic engagement", "The dip of 2020 and 2021 is a COVID service disruption", "High and recurring lifetime cost confirms catastrophic status",
+                        "The claims of the table of packages are weighted", "Dependency rises across the period", "Splenectomy is rare because modern management uses it less, because some occurred before JKN, or because of under-coding",
+                        "Iron-chelation drugs are in a separate channel", "Inequality among the patients already in the system is modest", "The higher recorded death of the transfused patients reflects more severe disease",
+                        "Many young adults are survivors on lifelong transfusion", "Some labels were column names of the data, Indonesian terms or abbreviations"),
+  `This edition` = c(paste0("The first field alone would leave out ", N$cs15_miss$text, " of the hospital patients"), paste0(N$t1_u18_gp$text, " of the members of the sample are younger than 18 years"),
+                     "The claims do not show the reason; pregnancy care is one possible reason that the data cannot test", "The claims cannot show whether the pattern follows the frequency of carriers, access to hospitals that give transfusions or registration",
+                     paste0("A fifth of the patients have contacts in three or more years, and the figure is a lower bound"), "The dip falls in the years of the pandemic, and the claims do not show the cause",
+                     "The mean cost of a patient-year is stated for each year; the term catastrophic is the term of the list of the Ministry of Health, and the claims do not show the cost paid by the household",
+                     "The claims of the table are counted in the sample, and the amount is weighted", paste0("The share rose from ", N$dep17$text, " to ", N$dep24$text, " with dips in 2020 and 2022"),
+                     "Possible reasons, which the data cannot separate", "The drugs for iron chelation cannot be identified in the claims", paste0("The association is weak (Cramér's V of ", N$cramer$text, ") and its probability is ", N$chi_p$text),
+                     "The difference may reflect more severe disease, and the claims cannot test the explanation", "Removed; the claims give no information on survival", "English labels in the wording of the paper"),
+  check.names = FALSE))
+```
+
+*Note.* The corrected statements are text and labels, and no table has a changed number. *Source:* this study.
+
+## A.3 Where the exhibits of the earlier edition went {.unnumbered #sec-app-map}
+
+Every exhibit of the earlier edition appears in this edition, and @tbl-exhibit-map gives the place of each exhibit. The numbers behind each exhibit are in the outputs folder and in the companion workbook.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of the earlier edition and where each is in this edition"
+# Table of the exhibits of the earlier edition and their place in this edition. Reads data/exhibit_map.csv; writes nothing.
+em <- read.csv("data/exhibit_map.csv", stringsAsFactors = FALSE)
+ref <- function(x) vapply(strsplit(x, " and ", fixed = TRUE), function(p) paste(ifelse(grepl("^(fig|tbl|sec)-", p), paste0("@", p), p), collapse = " and "), "")
+tab(data.frame(`Exhibit of the earlier edition` = em$title, `This edition` = ref(em$this_edition), check.names = FALSE))
+```
+
+*Note.* The conceptual diagram, the tables of the research questions, the assumptions, the hypotheses, the checks, the corrections, the code map and the revision history are new in this edition. *Source:* this study.
+
+## A.4 Inputs of the paper and the checks of the inputs {.unnumbered #sec-app-qa}
+
+```{r}
+#| label: tbl-qa
+#| tbl-cap: "Arithmetic checks of the tables of the analysis"
+# Table: arithmetic consistency checks (strata sum = cohort, weighted >= raw, Table 1 columns sum to 100). Reads the objects of R/08_equity.R; adds sheet Q2_qa_validator to the workbook.
+addXL("Q2_qa_validator", qa)
+tab(qa |> rename(Check = check, Observed = observed, Expected = expected, Status = status), digits = 1)
+```
+
+*Note.* All `r N$n_qa$text` checks passed, and the render stops when a check fails. *Source:* this study.

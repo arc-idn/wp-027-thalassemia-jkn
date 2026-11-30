@@ -1,0 +1,22 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+A person with thalassaemia appears in claims only if enrolled in *Jaminan Kesehatan Nasional*, or JKN, with a coded diagnosis and a claim filed by a covered service (@fig-framework). Claims therefore reflect coded primary-care contacts, hospital outpatient visits and admissions carrying the code or a transfusion package, the amount verified for each claim, and deaths recorded in hospital or in the membership file. Claims do not record thalassaemia type, haemoglobin values, blood units given or iron chelators dispensed. The hypotheses describe the patterns expected in claims if JKN provides thalassaemia care as described in @sec-intro. Each hypothesis identifies where the pattern would appear. The authors wrote the hypotheses after seeing earlier results from the same data, and the paper tests each hypothesis by describing the sample.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**Conceptual framework: from an inherited disorder to a record in JKN claims, what the claims record at each step and what lies outside the claims.** The diagram is conceptual and no arrow was estimated. The tags above each step show the hypotheses H1 to H5 that the step carries, and the hypotheses are stated in the text of @sec-framework. Source: framework developed for this paper from the literature cited in @sec-intro."
+#| fig-width: 9
+#| fig-height: 5.4
+# Conceptual diagram of the pathway; uses no data. Reads R/09_framework.R; writes nothing.
+f_framework()
+```
+
+**Patients are younger than JKN members and concentrated where members live (H1).** Thalassaemia is inherited, and severe forms present in infancy or childhood, so patients diagnosed early in life remain in care for many years [@taher2018; @weatherall2010]. The share of children among patients is therefore expected to be well above the share among members. Patients are also expected to live mostly on the large islands where most members live, with counts in many provinces too small to support a rate.
+
+**Regular transfusion is central to care, and the number of patients who depend on regular transfusion grows as care becomes available (H2).** Severe thalassaemia is treated with transfusions at intervals of a few weeks [@betts2020; @farmakis2022]. Claims are therefore expected to show many transfusion packages per patient and year in hospital outpatient care. The number of patients with frequent transfusion is also expected to rise over the years with recorded package text.
+
+**Hospitals deliver most care, and primary care records a smaller number of patients (H3).** Transfusion requires a blood bank and a specialist, and primary-care facilities receive capitation payments, so a coded diagnosis adds no payment [@fatimah2025; @wahidiyat2022]. Most patients are therefore expected to have at least one hospital contact, with hospital outpatient clinics expected to account for most hospital contacts.
+
+**Spending is concentrated in a small share of patients and in chronic outpatient and transfusion care (H4).** Regular transfusion and iron chelation make the cost per patient high every year [@wahidiyat2022; @sari2024]. Patients who depend on regular transfusion, a small share of all patients, are therefore expected to account for a large share of spending, while outpatient care and transfusion are expected to account for a large share of the amount.
+
+**The proportion of members served differs across membership segments; the pattern follows access and enrolment more than need (H5).** The disease is inherited, so need has no reason to rise with income. A gradient in the proportion served across membership segments would therefore signal a difference in access, enrolment or diagnosis, and the inverse care law describes similar gradients [@hart1971].

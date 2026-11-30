@@ -1,0 +1,735 @@
+# Results {#sec-results}
+
+## RQ1: How many patients does JKN serve, and how has the number changed? {#sec-rq1}
+
+### The patients counted {#sec-rq1-cohort}
+
+**The cohort holds `r N$n_pat$text` patients, and three of every four weighted patients had a hospital contact.** Of the `r N$n_members$text` members of the sample, `r N$n_anyfkrtl$text` had at least one hospital claim, and `r N$n_hosp_pts$text` of the members with a hospital claim had a claim coded D56, D57 or D58. A further `r N$n_fktp_only$text` patients had a code only in primary care, so the cohort has `r N$n_pat$text` patients and a weighted count of `r N$wt_pat$text` (@tbl-cohort). A hospital contact was recorded for `r N$cov_hosp_any$text` of the weighted patients, primary care alone for `r N$cov_fktp$text` and both levels for `r N$cov_both$text` (@sec-rq5-pathway). A transfusion package was recorded for `r N$n_tf_pts$text` patients, `r N$tf_ever_pct$text` of the cohort.
+
+```{r}
+#| label: tbl-cohort
+#| tbl-cap: "Selection of the cohort, from the members of the sample to the patients with a code D56, D57 or D58. Unit: patients in the sample"
+# Table F.1: STROBE cohort flow from sample members to the analytic cohort. Reads A$cohort_flow; adds sheet F1_cohort_flow to outputs/tables_en.xlsx.
+cf <- A$cohort_flow
+flow <- tibble::tibble(
+  tahap = c("Regular-sample members (denominator)",
+            "With >=1 FKRTL claim",
+            "Patients with D56/D57/D58 diagnosis (FKRTL)",
+            "Patients with diagnosis at FKTP",
+            "Ever transfused (CBG, 2017+)",
+            "ANALYTIC COHORT (>=1 thalassemia/haemolytic contact)"),
+  n = c(cf$member_cohort, cf$any_fkrtl_claim, cf$thal_dx_pts, cf$fktp_thal_pts, cf$tf_pts, cf$analytic_cohort))
+addXL("F1_cohort_flow", flow)
+tibble::tibble(`Cohort step` = c("Members of the regular sample", "Members with a hospital claim", "Patients with a code D56 to D58 in a hospital claim",
+                                 "Patients with a code D56 to D58 in primary care", "Patients with a transfusion package (2017 onward)", "Patients in the cohort"),
+               `Count (sample)` = fmt(flow$n)) |> gt() |> gfmt()
+```
+
+*Note.* The steps are not a funnel: the patients with a code in primary care and the patients with a code in hospital overlap, and the cohort is the union of the two groups. A patient with a transfusion package carries a code or a spleen procedure or a transfusion package in a hospital claim. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Thalassaemia (D56) is the diagnostic group of `r N$d56_share$text` of the weighted patients, and the other hereditary haemolytic anaemias (D57 and D58) are the group of `r N$oth_share$text`.** The thalassaemia group includes patients with D56 in any claim (`r N$d56_raw$text` patients in the sample), and the other group holds `r N$oth_raw$text` patients in the sample. Hospital diagnosis fields identify different numbers of patients (@tbl-casedef), and each field misses some. FKL16 identifies `r N$cs16_pct$text` of the hospital patients, while the list of secondary diagnoses identifies `r N$cs_sdx_pct$text`. The first diagnosis field identifies `r N$cs15_pct$text` and is empty in 2015 and 2016, so the definition uses all five fields; the first field alone would leave out `r N$cs15_miss$text` of the hospital patients.
+
+```{r}
+#| label: tbl-casedef
+#| tbl-cap: "Hospital patients found by each diagnosis field, and by all fields together. Unit: patients in the sample"
+# Table F.3: patients found by each diagnosis field, to show why all fields are read. Reads A$casedef_sens; adds sheet F3_casedef_sensitivity to outputs/tables_en.xlsx.
+cs <- A$casedef_sens
+sens <- tibble::tibble(
+  field=c("FKL15A","FKL16","FKL17A","FKL18","SDX","Union (all fields)"),
+  raw_pts=c(cs$fkl15a,cs$fkl16,cs$fkl17a,cs$fkl18,cs$sdx,cs$any_field)) |>
+  mutate(pct_of_union=round(100*raw_pts/cs$any_field,1))
+addXL("F3_casedef_sensitivity", sens)
+sens |> transmute(`Diagnosis field` = c("First diagnosis (FKL15A)", "Second diagnosis (FKL16)", "Third diagnosis (FKL17A)", "Fourth diagnosis (FKL18)", "List of secondary diagnoses (SDX)", "All fields together"),
+                  `Patients (sample)` = fmt(raw_pts), `% of all hospital patients` = pct_of_union) |> gt() |> gfmt()
+```
+
+*Note.* Several fields may identify the same patient. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Patients served each year {#sec-rq1-trend}
+
+**The weighted number of patients served rose from `r N$y15$text` in 2015 to `r N$y24$text` in 2024, while the rate per 100,000 members fell from `r N$rate15$text` to `r N$rate24$text`, because scheme membership grew faster than the number of patients.** National scheme membership rose from `r N$djsn15$text` million to `r N$djsn24$text` million over the ten years, up `r N$mem_rise$text`, while weighted patients rose by `r N$pat_rise$text` (@fig-rate, @fig-total). The weighted count fell from `r N$y19$text` in 2019 to `r N$y20$text` in 2020 and reached `r N$ymax$text` in `r N$ymax_yr$text`. Sample counts rose from `r N$raw15$text` to `r N$raw24$text` patients. Patients with thalassaemia numbered `r N$sub15_d56$text` in 2015 and `r N$sub24_d56$text` in 2024, while patients with the other hereditary haemolytic anaemias numbered `r N$sub15_oth$text` and `r N$sub24_oth$text` (@fig-subgroup).
+
+```{r}
+#| label: fig-rate
+#| fig-cap: "**The rate of patients served per 100,000 members fell from 2015 to 2024, with a dip in 2020 and 2021.** Weighted patients served per 100,000 members of the national scheme in each year. Unit: patients per 100,000 members. The shaded band marks 2020 and 2021. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; members from the totals of the national social security council."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A1: served prevalence per 100,000 JKN members by year. Reads A$prev_year_total; adds sheet A1_served_rate_year to outputs/tables_en.xlsx.
+epi <- A$prev_year_total |> left_join(denom, by="yr") |> mutate(rate=round(wt_pts/jkn*1e5,1))
+addXL("A1_served_rate_year", epi |> select(yr,raw_pts,wt_pts,rate))
+ggplot(epi, aes(yr, rate)) +
+  geom_line(color=NAVY, linewidth=1.1) + geom_point(color=NAVY, size=2.4) +
+  geom_text(aes(label=fmt(rate)), vjust=-0.9, size=2.9, color=NAVY, fontface="bold") +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=-Inf, ymax=Inf, alpha=.08, fill=RED) +
+  yrx() + scale_y_continuous(limits=c(0,max(epi$rate)*1.15)) +
+  labs(x=NULL, y="Patients served per 100,000 members") + th()
+```
+
+```{r}
+#| label: fig-total
+#| fig-cap: "**The weighted number of patients served rose by about half over the ten years.** Weighted patients served in each year, with the number above each bar. Unit: patients per year, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A1b: weighted number of patients served per year. Reads A$prev_year_total.
+tot <- A$prev_year_total
+ggplot(tot, aes(yr, wt_pts)) + geom_col(fill=BLUE, width=.7) +
+  geom_text(aes(label=fmt(wt_pts)), vjust=-0.6, size=2.7, color=NAVY, fontface="bold") +
+  yrx() + scale_y_continuous(expand=expansion(mult=c(0,.12))) +
+  labs(x=NULL, y="Patients served (weighted)") + th()
+```
+
+```{r}
+#| label: fig-subgroup
+#| fig-cap: "**Thalassaemia is the larger diagnostic group in every year, and the other hereditary haemolytic anaemias are a stable minority.** Weighted patients served in each year, by diagnostic group. Unit: patients per year, weighted. The group 'Other' holds a few patients whose claims carry a transfusion package without a code. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A1c: diagnostic subgroup (D56 vs D57/D58) per year. Reads A$prev_year, A$strata_patient; adds sheet A1_subgroup_year to outputs/tables_en.xlsx.
+sy <- A$prev_year |> group_by(yr,grp) |> summarise(wt_pts=sum(wt_pts),.groups="drop")
+addXL("A1_subgroup_year", sy)
+sy$grp <- dl(sy$grp)
+ggplot(sy, aes(yr, wt_pts, fill=grp)) + geom_col(width=.7) +
+  scale_fill_manual(values=setNames(c(NAVY,TEAL,GREY), dl(levels(A$strata_patient$grp))), name=NULL) +
+  yrx() + scale_y_continuous(expand=expansion(mult=c(0,.08))) + guides(fill=guide_legend(nrow=1)) +
+  labs(x=NULL, y="Patients served (weighted)") + th()
+```
+
+### Patients who stayed in the sample {#sec-rq1-stable}
+
+**Patients with a contact at both the start and end of the period account for a steady number each year, so patients who appear later account for the rise in the total.** The stable group holds `r N$stable_n$text` patients with a contact in 2016 or earlier and a contact in 2023 or later, and the weighted count was `r N$st15$text` in 2015 and `r N$st24$text` in 2024 (@fig-stable). From 2016, the annual count of new patients ranged from `r N$new_min$text` to `r N$new_max$text`. New patients in the sample include members who joined JKN in the year counted. The claims cannot separate a rise in the disease from the growth of enrolment and diagnosis.
+
+```{r}
+#| label: fig-stable
+#| fig-cap: "**The number of patients who stayed in the sample changed little between 2015 and 2024.** Weighted patients of the stable group in each year. The stable group holds the patients with a contact in 2016 or earlier and a contact in 2023 or later. Unit: patients per year, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.3
+# Figure A2: stable sub-cohort (seen by 2016 and again from 2023) to check accrual bias. Reads A$stable_prev, A$stable_n; adds sheet A2_stable_cohort to outputs/tables_en.xlsx.
+st <- A$stable_prev
+addXL("A2_stable_cohort", st)
+ggplot(st, aes(yr, wt_pts)) + geom_line(color=TEAL, linewidth=1) + geom_point(color=TEAL, size=2.2) +
+  geom_text(aes(label=fmt(wt_pts)), vjust=-0.8, size=2.7, color=TEAL, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,max(st$wt_pts)*1.18)) +
+  labs(x=NULL, y="Patients served (weighted)") + th()
+```
+
+## RQ2: Who are the patients? {#sec-rq2}
+
+### Age, sex, segment and ward class {#sec-rq2-profile}
+
+**Patients are younger than JKN members, more often women and more often members of the informal self-paying segment.** The shares of patients and members were `r N$t1_u18$text` versus `r N$t1_u18_gp$text` under 18 years and `r N$t1_60$text` versus `r N$t1_60_gp$text` at 60 years or more (@tbl-table1). Women account for `r N$t1_fem$text` of patients and `r N$t1_fem_gp$text` of members. The informal self-paying segment (PBPU) accounts for `r N$t1_pbpu$text` of patients and `r N$t1_pbpu_gp$text` of members, and the central subsidised segment (PBI APBN) for `r N$t1_apbn$text` of patients and `r N$t1_apbn_gp$text` of members. Patients and members have a similar distribution by ward class, with `r N$t1_cl3$text` in class III.
+
+```{r}
+#| label: tbl-table1
+#| tbl-cap: "Characteristics of the patients in primary care, in hospital and overall, and of all members. Unit: per cent of weighted patients in each column"
+# Table 1: patient characteristics, FKTP vs FKRTL vs overall vs general JKN membership. Reads A$table1, A$table1_n; adds sheet F6_table1 to outputs/tables_en.xlsx.
+t1 <- A$table1
+addXL("F6_table1", t1)
+t1d <- t1 |> mutate(char = factor(dl(as.character(char)), levels = dl(levels(t1$char))), level = dl(level))
+gt(t1d, groupname_col="char") |>
+  cols_label(level="Category", FKTP="Primary care", FKRTL="Hospital", Overall="All patients", GeneralPop="All members") |>
+  fmt_number(columns=c(FKTP,FKRTL,Overall,GeneralPop), decimals=1) |>
+  sub_missing(missing_text="-") |> gfmt()
+```
+
+*Note.* The cohort holds `r N$n_pat$text` patients (`r N$wt_pat$text` weighted), `r N$n_fktp_pts$text` with a primary-care contact and `r N$n_hosp_pts$text` with a hospital contact. 'All members' means members of the regular sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Age and sex {#sec-rq2-agesex}
+
+**Children and women aged 18 to 39 years are the largest groups of patients.** Among patients younger than 12 years, boys outnumber girls (`r N$boys_u12$text` against `r N$girls_u12$text` weighted patients), and the sexes are about equal at 12 to 17 years, while women aged 18 to 39 years outnumber men of the same age by `r N$f_m_1839$text` to 1 (@fig-pyramid). The claims do not explain why women outnumber men aged 18 to 39 years. Pregnancy care is one possible reason, but the data cannot test the explanation.
+
+```{r}
+#| label: fig-pyramid
+#| fig-cap: "**Boys outnumber girls in childhood, and women outnumber men from 18 to 39 years.** Weighted patients by age group and sex, men to the left and women to the right. Unit: patients, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 5
+# Figure A3: age-sex pyramid of served patients. Reads A$age_sex; adds sheet A3_age_sex to outputs/tables_en.xlsx.
+ap <- A$age_sex |> mutate(wt2=ifelse(sex_lab %in% c("Laki-laki","Male"), -wt, wt))
+lvl6 <- c("0-4","5-11","12-17","18-39","40-59",">=60")
+ap$age_kat6 <- factor(as.character(ap$age_kat6), levels=lvl6)
+addXL("A3_age_sex", A$age_sex)
+ggplot(ap, aes(age_kat6, wt2, fill=sex_lab)) + geom_col(width=.8) + coord_flip() +
+  geom_hline(yintercept=0, color=GREY, linewidth=.3) +
+  scale_fill_manual(values=setNames(c(NAVY,RED), c("Male","Female")), name=NULL) +
+  scale_y_continuous(labels=function(x) fmt(abs(x))) +
+  labs(x="Age group (years)", y="Patients served (left = male, right = female)") + th()
+```
+
+**Patients younger than 18 years are `r N$paed_pct$text` of the weighted patients, against `r N$t1_u18_gp$text` of the members.** The share counts patients without a recorded age as adults. Among patients with a recorded age, the share of children is `r N$t1_u18$text` (@fig-paed). The representation index is `r N$ri_u18$text` under 18 years and falls to `r N$ri_60$text` at 60 years or more (@tbl-repr).
+
+```{r}
+#| label: fig-paed
+#| fig-cap: "**More than a third of the patients are younger than 18 years.** Weighted patients younger than 18 years and aged 18 years or more, with the share of all patients. Unit: patients, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.1
+# Figure A3b: paediatric (<18) share of patients. Reads A$paed_share; adds sheet A3_paed_share to outputs/tables_en.xlsx.
+ps <- A$paed_share
+addXL("A3_paed_share", ps)
+ps$paed <- dl(ps$paed)
+ggplot(ps, aes(x="", y=wt, fill=paed)) + geom_col(width=.6) + coord_flip() +
+  geom_text(aes(label=sprintf("%s (%.1f%%)", fmt(wt), pct)), position=position_stack(vjust=.5), color="white", fontface="bold", size=3.2) +
+  scale_fill_manual(values=setNames(c(AMBER,NAVY), dl(c("Children (<18)","Adults (>=18)"))), name=NULL) +
+  labs(x=NULL, y="Patients served (weighted)") + th() + theme(axis.text.y=element_blank())
+```
+
+**According to the index, members of the informal self-paying segment and members of Java are over-represented among the patients, and members of the subsidised segments are under-represented.** The index is `r N$ri_pbpu$text` for PBPU, `r N$ri_apbn$text` for PBI APBN, `r N$ri_apbd$text` for PBI APBD and `r N$ri_java$text` for Java (@tbl-repr).
+
+```{r}
+#| label: tbl-repr
+#| tbl-cap: "Representation index of age group, membership segment and island: the share of the group among the patients divided by the share among all members. Unit: per cent of weighted patients and members, and ratio"
+# Table I1: representation index of patients against the general membership. Reads A$repr_index; adds sheet I1_repr_index to outputs/tables_en.xlsx.
+ri <- A$repr_index |> filter(char %in% c("Kelompok Usia","Age Group","Segmentasi (Membership)","Membership Segment","Pulau","Island"))
+addXL("I1_repr_index", ri)
+rid <- ri |> mutate(char = dl(as.character(char)), level = dl(level))
+gt(rid, groupname_col="char") |>
+  cols_label(level="Category", Overall="Patients %", GeneralPop="Members %", repr="Representation index") |>
+  fmt_number(columns=c(Overall,GeneralPop), decimals=1) |> fmt_number(columns=repr, decimals=2) |>
+  sub_missing(missing_text="-") |>
+  data_color(columns=repr, colors=scales::col_numeric(c("#eef2ff","#1e3a5f"),domain=NULL)) |> gfmt()
+```
+
+*Note.* An index above 1 means the group accounts for a larger share of the patients than of the members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+## RQ3: Where do the patients live, and where are the patients registered? {#sec-rq3}
+
+### Islands and provinces {#sec-rq3-geo}
+
+**Java holds `r N$isl_java$text` of the weighted patients, and three provinces of Java hold half of the patients.** Sumatra holds `r N$isl_sum$text`, and the four other islands together hold `r N$isl_rest$text` (@fig-island). Java also holds `r N$t1_java_gp$text` of the members. West Java alone holds `r N$prov1_pct$text` of the patients, and West Java, East Java and Central Java together hold `r N$prov_java3$text` (@tbl-province). The cumulative rate per 100,000 members is `r N$rate_java$text` on Java, `r N$rate_sum$text` on Sumatra, `r N$rate_kal$text` on Kalimantan, `r N$rate_sul$text` on Sulawesi, `r N$rate_mp$text` on Maluku and Papua and `r N$rate_bn$text` on Bali and Nusa Tenggara.
+
+```{r}
+#| label: fig-island
+#| fig-cap: "**Java and Sumatra hold most of the patients.** Weighted patients by island of residence, with the share of all patients with a known island. Unit: patients, weighted. The figure shows counts and not rates. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4
+# Figure A4: burden by island (absolute counts). Reads A$geo_island; adds sheet A4_geo_island to outputs/tables_en.xlsx.
+gi <- A$geo_island |> mutate(island=fct_reorder(island, wt_pts))
+addXL("A4_geo_island", A$geo_island)
+gi$island <- factor(dl(as.character(gi$island)), levels=dl(levels(gi$island)))
+ggplot(gi, aes(wt_pts, island, fill=island)) + geom_col(width=.72) +
+  geom_text(aes(label=sprintf("%s (%.1f%%)", fmt(wt_pts), pct)), hjust=-0.05, size=2.9, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(ISL_COLS, dl(names(ISL_COLS))), guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(0,.18))) +
+  labs(x="Patients served (weighted)", y=NULL) + th()
+```
+
+**The sample holds `r N$prov_ge30$text` of 34 provinces with at least 30 patients, so rates by province are stable in few provinces and the paper draws no map of rates.** Six provinces have at least 50 patients in the sample, and three have at least 100. With fewer patients, one patient changes the rate. Among provinces with at least 30 patients, the rate is highest in `r N$rate_top_prov$text` (`r N$rate_top$text` per 100,000 members, from `r N$rate_top_n$text` patients) and is `r N$rate_jabar$text` in West Java (@tbl-province). The claims cannot show whether the provincial pattern follows the frequency of carriers, patients' access to hospitals that give transfusions, or member registration.
+
+```{r}
+#| label: tbl-province
+#| tbl-cap: "The 15 provinces with the most patients in the sample, with the rate per 100,000 members where the sample holds at least 30 patients. Unit: patients in the sample and weighted; cumulative patients per 100,000 members"
+# Table A4: provinces ranked by burden, with the rate only where the count is large enough. Reads A$served_rate_prov; adds sheet A4_province_burden to outputs/tables_en.xlsx.
+sp <- A$served_rate_prov |> arrange(desc(raw_pts)) |>
+  mutate(rate_disp = ifelse(raw_pts>=30, sprintf("%.1f", rate_per100k), "too few patients")) |>
+  head(15) |>
+  transmute(prov_name, island, raw_pts=round(raw_pts), wt_pts=round(thal_wt), rate_per100k=rate_disp)
+addXL("A4_province_burden", A$served_rate_prov |> select(prov_name,island,raw_pts,thal_wt,rate_per100k))
+sp |> mutate(island = dl(island)) |> gt() |>
+  cols_label(prov_name="Province", island="Island", raw_pts="Patients (sample)", wt_pts="Patients (weighted)", rate_per100k="Rate per 100,000 members") |>
+  fmt_number(columns=c(raw_pts,wt_pts), decimals=0, use_seps=TRUE) |> gfmt()
+```
+
+*Note.* The table ranks provinces by the number of patients in the sample. The rate is the weighted number of patients over ten years divided by the province's weighted members in the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Residence and registered facility {#sec-rq3-registered}
+
+```{r}
+#| label: e-mfgeo
+#| results: asis
+# Text: how often the member lives in the same province and district as the registered facility (share of membership records). Reads A$mf_geo, A$mf_geo_n_pts; writes nothing.
+cat(sprintf("**Most patients are registered at a facility in the province and the district where the patients live.** Of the %s membership records with complete data, one record for each patient and membership year from %s patients, %.1f%% are registered at a facility in the province of residence and %.1f%% at a facility in the district of residence. The records that differ may reflect a search for transfusion and haematology services outside the district of residence, and the claims do not show the reason.\n", fmt(A$mf_geo$tot), fmt(A$mf_geo_n_pts), A$mf_geo$same_prov, A$mf_geo$same_kab))
+```
+
+## RQ4: How much transfusion care do the patients receive? {#sec-rq4}
+
+### Transfusion packages each year {#sec-rq4-volume}
+
+**The weighted number of transfusion packages rose from `r N$tf17$text` in 2017 to `r N$tf24$text` in 2024, `r N$tf_fold$text` times as many.** The number of patients with a transfusion package in the sample rose from `r N$tfpt17$text` to `r N$tfpt24$text`, and packages per patient with a package rose from `r N$tfper17$text` to `r N$tfper24$text` in the sample (@fig-tfyear). Claims recorded a transfusion package at some point for `r N$n_tf_pts$text` patients, `r N$tf_ever_pct$text` of all patients and `r N$tf_hosp_pct$text` of the hospital patients. The series starts in 2017 because the package text before 2017 is numeric. A rise from 2017 may partly reflect more complete coding of the text.
+
+```{r}
+#| label: fig-tfyear
+#| fig-cap: "**The number of transfusion packages in hospital claims rose every year from 2017 to 2024.** Weighted hospital claims with a transfusion package in each year, with the number above each bar. Unit: claims, weighted; the package is a proxy of the transfusion care and not a count of blood units. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure A5: transfusion-package claims per year (2017 onward). Reads A$tf_sess_year; adds sheet A5_transfusion_year to outputs/tables_en.xlsx.
+tfy <- A$tf_sess_year
+addXL("A5_transfusion_year", tfy)
+ggplot(tfy, aes(yr)) +
+  geom_col(aes(y=wt_sess), fill=TEAL, width=.7) +
+  geom_text(aes(y=wt_sess, label=fmt(wt_sess)), vjust=-0.6, size=2.6, color=TEAL, fontface="bold") +
+  scale_x_continuous(breaks=2017:2024, labels=function(x) paste0("'",substr(x,3,4))) +
+  scale_y_continuous(expand=expansion(mult=c(0,.12))) +
+  labs(x=NULL, y="Transfusion packages (weighted)") + th()
+```
+
+### Packages for each patient-year {#sec-rq4-intensity}
+
+**The typical patient with a transfusion package has about one package a month, and a third of the patient-years carry 13 to 25 packages.** For packages per patient-year, the median is `r N$tf_med$text`, the mean is `r N$tf_mean$text` and the 90th percentile is `r N$tf_p90$text`. Of the patient-years with a package, `r N$band1$text` carry 1 to 5 packages, `r N$band2$text` carry 6 to 12, `r N$band3$text` carry 13 to 25 and `r N$band4$text` carry 26 or more (@fig-tfband). A patient-year with 13 to 25 packages stands for a transfusion every 2 to 4 weeks, the interval that studies of transfusion-dependent beta-thalassaemia in high-income countries report for most patients [@betts2020]. The median interval between consecutive packages for the same patient is `r N$gap_med$text` days, and `r N$gap60$text` of the intervals exceed 60 days.
+
+```{r}
+#| label: fig-tfband
+#| fig-cap: "**About one patient-year in three carries 13 to 25 transfusion packages.** Patient-years with a transfusion package by the number of packages in the year. Unit: patient-years in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-width: 8
+#| fig-height: 4.3
+# Figure A5b: transfusion episodes per patient-year, in bands. Reads A$tf_per_ptyr, A$tf_per_ptyr_summary; adds sheet A5_transfusion_band to outputs/tables_en.xlsx.
+tb <- A$tf_per_ptyr
+ord <- c("1-5 (occasional)","6-12 (~monthly)","13-25 (~every 2-4 wks)","26+ (very frequent)")
+tb$band <- factor(tb$band, levels=ord)
+addXL("A5_transfusion_band", tb)
+levels(tb$band) <- dl(levels(tb$band))
+ggplot(tb, aes(band, n_ptyr, fill=band)) + geom_col(width=.72) +
+  geom_text(aes(label=fmt(n_ptyr)), vjust=-0.5, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(GREY,AMBER,ORANGE,RED), guide="none") +
+  scale_y_continuous(expand=expansion(mult=c(0,.12))) +
+  labs(x="Transfusion packages in the patient-year", y="Number of patient-years") + th()
+```
+
+### Patients who depend on regular transfusion {#sec-rq4-dependent}
+
+**The share of transfused patients with eight or more packages in a year rose from `r N$dep17$text` in 2017 to `r N$dep24$text` in 2024, with dips in 2020 and 2022.** The weighted number of patients with eight or more packages rose from `r N$depw17$text` to `r N$depw24$text` (@fig-tfdep). The share was `r N$dep19$text` in 2019, fell to `r N$dep20$text` in 2020, and was `r N$dep21$text` in 2021 and `r N$dep22$text` in 2022 before rising again. The threshold of eight packages is a proxy chosen for the analysis, and the claims show only the packages recorded.
+
+```{r}
+#| label: fig-tfdep
+#| fig-cap: "**The number of patients with eight or more transfusion packages in a year rose from 2017 to 2024.** Weighted patients with eight or more packages in the year, with the share of all transfused patients of the year in brackets. Unit: patients, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure A5c: transfusion-dependent patients (8 or more episodes a year) per year. Reads A$tf_dependent_year; adds sheet A5_transfusion_dependent to outputs/tables_en.xlsx.
+td <- A$tf_dependent_year
+addXL("A5_transfusion_dependent", td)
+ggplot(td, aes(yr)) +
+  geom_col(aes(y=wt_dep), fill=RED, width=.7) +
+  geom_text(aes(y=wt_dep, label=sprintf("%s\n(%.0f%%)", fmt(wt_dep), pct_dep_of_tf)), vjust=-0.3, size=2.5, color=RED, fontface="bold", lineheight=.85) +
+  scale_x_continuous(breaks=2017:2024, labels=function(x) paste0("'",substr(x,3,4))) +
+  scale_y_continuous(expand=expansion(mult=c(0,.18))) +
+  labs(x=NULL, y="Patients with 8 or more packages (weighted)") + th()
+```
+
+### Splenectomy and monitoring {#sec-rq4-monitor}
+
+```{r}
+#| label: a6-splen
+#| results: asis
+# Text: splenectomy is almost absent from the claims. Reads A$splen_ever; writes nothing.
+# rule of 10: under 10 the count and its share are not printed
+cat(paste0(sprintf("**The claims show a spleen procedure for %s.**", if (A$splen_ever$n_pts < 10) "fewer than 10 patients, under 1% of the cohort" else sprintf("only %d patients, %.2f%% of the cohort", A$splen_ever$n_pts, A$splen_ever$pct)), " The count is too small for a rate. The reasons may be that splenectomy is used less in the modern care of thalassaemia, that the procedure was done before the years of the sample, or that the claims code the procedure under another package, and the data cannot separate these reasons.\n"))
+```
+
+**The mean number of hospital outpatient contacts for each patient-year rose from `r N$mon15$text` in 2015 to `r N$mon24$text` in 2024.** The mean includes only patients with at least one outpatient contact in the year (@fig-monitor). The claims cannot identify iron chelation drugs, so outpatient contacts are only a proxy of monitoring. The proxy measures neither chelation nor adherence.
+
+```{r}
+#| label: fig-monitor
+#| fig-cap: "**Hospital outpatient contacts for each patient-year more than doubled between 2015 and 2024.** Mean hospital outpatient contacts in the year among patients with at least one such contact. Unit: contacts per patient-year in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.1
+# Figure A6: outpatient visits per patient-year as an iron-chelation monitoring proxy. Reads A$monitor_per_ptyr; adds sheet A6_monitoring_proxy to outputs/tables_en.xlsx.
+mp <- A$monitor_per_ptyr
+addXL("A6_monitoring_proxy", mp)
+ggplot(mp, aes(yr, mean_visits)) + geom_line(color=PURPLE, linewidth=1) + geom_point(color=PURPLE, size=2.2) +
+  geom_text(aes(label=sprintf("%.1f", mean_visits)), vjust=-0.9, size=2.7, color=PURPLE, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,max(mp$mean_visits)*1.2)) +
+  labs(x=NULL, y="Mean outpatient contacts") + th()
+```
+
+## RQ5: Where is the care delivered? {#sec-rq5}
+
+### Primary care and hospital {#sec-rq5-pathway}
+
+**Three of every four weighted patients have a hospital contact, and one patient in four is recorded in primary care alone.** Among weighted patients, `r N$cov_hosp$text` had hospital contacts alone, `r N$cov_fktp$text` primary care alone and `r N$cov_both$text` contacts at both levels (@fig-coverage). Primary-care contacts coded D56 to D58 numbered `r N$fk15$text` in the sample in 2015, rose to `r N$fkmax$text` in `r N$fkmax_yr$text` and totalled `r N$fk24$text` in 2024. Primary-care facilities receive capitation, so coded contacts show diagnosis code use without indicating payment.
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "**Hospital care alone is the most common pathway, and primary care alone is recorded for one patient in four.** Weighted patients by the level of care in which the patient was recorded. Unit: patients, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure B: primary care only, hospital only, or both. Reads A$coverage; adds sheet B_coverage to outputs/tables_en.xlsx.
+cv <- A$coverage |> mutate(grpc=fct_reorder(grpc, wt))
+addXL("B_coverage", A$coverage)
+cv$grpc <- factor(dl(as.character(cv$grpc)), levels=dl(levels(cv$grpc)))
+ggplot(cv, aes(wt, grpc, fill=grpc)) + geom_col(width=.66) +
+  geom_text(aes(label=sprintf("%s (%.1f%%)", fmt(wt), pct)), hjust=-0.04, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(c(NAVY,BLUE,TEAL,GREY)[seq_along(levels(cv$grpc))], levels(cv$grpc)), guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(0,.2))) +
+  labs(x="Patients served (weighted)", y=NULL) + th()
+```
+
+### Outpatient care, admissions and the length of stay {#sec-rq5-setting}
+
+**Hospital outpatient visits are `r N$set_out$text` of the weighted hospital contacts, and admissions are `r N$set_inp$text`.** All `r N$tf_n_all$text` transfusion packages of the sample were recorded in outpatient claims, so the repeat transfusion is given mostly in the outpatient clinic, the pattern that H3 expects (@fig-setting). For admissions of patients with thalassaemia (D56), the median stay is `r N$los_med_d56$text` day and the mean is `r N$los_mean_d56$text` days, while patients with another hereditary haemolytic anaemia have longer stays, with a median of `r N$los_med_oth$text` days and a mean of `r N$los_mean_oth$text` days. The mean stay is `r N$los_a$text` days in class A hospitals and `r N$los_d$text` days in class D hospitals (@tbl-losclass).
+
+```{r}
+#| label: fig-setting
+#| fig-cap: "**Hospital outpatient visits are four of every five hospital contacts.** Weighted hospital contacts by setting, with the share of all hospital contacts. Unit: contacts, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure C1: hospital outpatient vs inpatient contacts. Reads A$setting_split; adds sheet C1_setting to outputs/tables_en.xlsx.
+ss <- A$setting_split |> mutate(setting=fct_reorder(setting, wt))
+addXL("C1_setting", A$setting_split)
+ss$setting <- factor(dl(as.character(ss$setting)), levels=dl(levels(ss$setting)))
+ggplot(ss, aes(wt, setting, fill=setting)) + geom_col(width=.6) +
+  geom_text(aes(label=sprintf("%s (%.1f%%)", fmt(wt), 100*wt/sum(A$setting_split$wt))), hjust=-0.04, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(BLUE,NAVY), guide="none") + scale_x_continuous(expand=expansion(mult=c(0,.2))) +
+  labs(x="Contacts (weighted)", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-losclass
+#| tbl-cap: "Length of stay of the admissions by class of the hospital. Unit: admissions in the sample; days"
+# Table C1: length of stay by hospital class. Reads A$los_class; adds sheet C1_los_class to outputs/tables_en.xlsx.
+lc <- A$los_class
+addXL("C1_los_class", lc)
+lc |> mutate(kelas_rs = dl(kelas_rs)) |> gt() |>
+  cols_label(kelas_rs="Hospital class", n_inp="Admissions", mean_los="Mean stay (days)", median_los="Median stay (days)") |>
+  fmt_number(columns=n_inp, decimals=0, use_seps=TRUE) |> fmt_number(columns=c(mean_los,median_los), decimals=1) |> gfmt()
+```
+
+*Note.* Admissions are inpatient contacts with a code D56 to D58 or a transfusion package, with a stay of 0 to 365 days. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Ownership and the emergency department {#sec-rq5-owner}
+
+**Public hospitals deliver `r N$own_pub$text` of the weighted hospital contacts.** Public hospitals' transfusion and blood-bank capacity may explain the share, but the reason remains unclear from the claims (@fig-owner). The share of hospital contacts through the emergency department was `r N$igd15$text` in 2015, `r N$igd17$text` in 2017 and `r N$igd24$text` in 2024 (@fig-igd). The emergency department share is a proxy of crisis care. The reason for the high share in 2017 and 2018 remains unclear from the claims.
+
+```{r}
+#| label: fig-owner
+#| fig-cap: "**Public hospitals deliver most of the care.** Weighted hospital contacts by ownership of the hospital, with the share of the contacts with a known owner. Unit: contacts, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.7
+# Figure C2: public vs private serving facilities. Reads A$ownership; adds sheet C2_ownership to outputs/tables_en.xlsx.
+ow <- A$ownership |> filter(owner!="Lainnya" & owner!="Other") |> mutate(owner=fct_reorder(owner, wt))
+addXL("C2_ownership", A$ownership)
+ow$owner <- factor(dl(as.character(ow$owner)), levels=dl(levels(ow$owner)))
+ggplot(ow, aes(wt, owner, fill=owner)) + geom_col(width=.55) +
+  geom_text(aes(label=sprintf("%s (%.1f%%)", fmt(wt), 100*wt/sum(ow$wt))), hjust=-0.04, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(NAVY,TEAL), guide="none") + scale_x_continuous(expand=expansion(mult=c(0,.2))) +
+  labs(x="Contacts (weighted)", y=NULL) + th()
+```
+
+```{r}
+#| label: fig-igd
+#| fig-cap: "**The share of hospital contacts through the emergency department peaked in 2017 and 2018 and was about 2% from 2019.** Share of the hospital contacts of each year with an emergency-department code, in the sample. Unit: per cent of contacts. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+# Figure C2b: share of hospital contacts through the emergency department. Reads A$emergency_year; adds sheet C2_igd_year to outputs/tables_en.xlsx.
+ig <- A$emergency_year
+addXL("C2_igd_year", ig)
+ggplot(ig, aes(yr, pct_igd)) + geom_line(color=RED, linewidth=1) + geom_point(color=RED, size=2.2) +
+  geom_text(aes(label=sprintf("%.1f%%", pct_igd)), vjust=-0.9, size=2.6, color=RED, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,max(ig$pct_igd)*1.25)) +
+  labs(x=NULL, y="% of hospital contacts through the emergency department") + th()
+```
+
+### Referral {#sec-rq5-referral}
+
+**Hospitals refer `r N$refr_hosp$text` of the admissions with a recorded referring facility, and health centres refer `r N$refr_pusk$text`.** The figures cover `r N$ref_n$text` inpatient claims with a recorded referring facility, drawn from all inpatient claims of hospital patients regardless of the code (@fig-referrer). Of the referred admissions with a recorded origin, `r N$geo_same$text` stayed in the district of the referring facility, `r N$geo_cross$text` came from another district in the same province and `r N$geo_prov$text` came from another province (@fig-refgeo). The share of hospital claims with a referral number from primary care was `r N$ref24_pct$text` in 2024, and most claims before 2018 have no recorded number (@tbl-fields).
+
+```{r}
+#| label: fig-referrer
+#| fig-cap: "**Other hospitals are the most common referring facility of admissions.** Inpatient claims by the type of the facility that referred the patient, with the share of the claims with a recorded referring facility. Unit: inpatient claims in the sample, all inpatient claims of the hospital patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+# Figure D1: type of facility that referred the inpatient stay. Reads A$referrer_type; adds sheet D1_referrer to outputs/tables_en.xlsx.
+rt <- A$referrer_type |> sdc_fold("raw", "perujuk", "pct") |> head(6) |> mutate(perujuk=fct_reorder(perujuk, raw))   # rule of 10: types under 10 fold into the smallest larger type (R/sdc.R)
+addXL("D1_referrer", sdc_fold(A$referrer_type, "raw", "perujuk", "pct"))
+rt$perujuk <- factor(dl(as.character(rt$perujuk)), levels=dl(levels(rt$perujuk)))
+ggplot(rt, aes(raw, perujuk, fill=perujuk)) + geom_col(width=.66) +
+  geom_text(aes(label=sprintf("%s (%.1f%%)", fmt(raw), pct)), hjust=-0.04, size=2.9, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=COLS6, guide="none") + scale_x_continuous(expand=expansion(mult=c(0,.2))) +
+  labs(x="Inpatient claims (sample)", y=NULL) + th()
+```
+
+```{r}
+#| label: fig-refgeo
+#| fig-cap: "**Most referred admissions come from a facility in the same district.** Inpatient claims by the place of the referring facility relative to the hospital, with the share of the claims with a recorded origin. Unit: inpatient claims in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+# Figure D1b: referral geography (same district, other district, other province). Reads A$referral_geo; adds sheet D1_referral_geo to outputs/tables_en.xlsx.
+rg <- A$referral_geo
+rgd <- tibble::tibble(
+  jenis=c("Within district", "Cross-district (in-province)", "Cross-province"),
+  n=c(rg$same_kab, rg$cross_kab, rg$cross_prov)) |> mutate(pct=round(100*n/rg$tot,1), jenis=fct_reorder(jenis,n))
+addXL("D1_referral_geo", rgd)
+rgd$jenis <- factor(c("Same district", "Other district, same province", "Other province")[match(as.character(rgd$jenis), c("Within district", "Cross-district (in-province)", "Cross-province"))],
+                    levels=c("Same district", "Other district, same province", "Other province")[match(levels(rgd$jenis), c("Within district", "Cross-district (in-province)", "Cross-province"))])
+ggplot(rgd, aes(n, jenis, fill=jenis)) + geom_col(width=.6) +
+  geom_text(aes(label=sprintf("%s (%.1f%%)", fmt(n), pct)), hjust=-0.04, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(NAVY,AMBER,RED)[seq_along(levels(rgd$jenis))], guide="none") + scale_x_continuous(expand=expansion(mult=c(0,.2))) +
+  labs(x="Inpatient claims (sample)", y=NULL) + th()
+```
+
+## RQ6: What do the claims show about the stay, the deaths and the other diseases? {#sec-rq6}
+
+### Deaths {#sec-rq6-deaths}
+
+**A death is recorded for `r N$mort_pct$text` of the patients, and the recorded deaths are a lower bound.** Hospital claims record death in hospital. The membership file records the year of death and identifies `r N$deaths_n$text` deaths among the `r N$n_pat$text` patients, `r N$deaths_wt$text` when weighted. The share of patients with a recorded death is `r N$mort_tf$text` among patients with a transfusion package at any time and `r N$mort_notf$text` among the other patients (@fig-mort-tf). The difference may reflect more severe disease among the patients with a transfusion package, but the claims cannot test the explanation. The `r N$inp_n$text` admissions of the patients in the sample include `r N$cfr_n$text` deaths in hospital, a case fatality of `r N$cfr$text` (@fig-mort-year). Death records are incomplete, so every figure is a lower bound.
+
+```{r}
+#| label: fig-mort-tf
+#| fig-cap: "**A death is recorded more often among the patients who ever had a transfusion package.** Share of the patients with a recorded year of death, by whether a transfusion package was ever recorded. Unit: per cent of patients in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure F1: recorded death among ever-transfused vs not. Reads A$mort_by_tf; adds sheet F1_mortality_tf to outputs/tables_en.xlsx.
+mt <- A$mort_by_tf |> mutate(grp2=fct_reorder(grp2, mort_pct))
+addXL("F1_mortality_tf", A$mort_by_tf)
+mt$grp2 <- factor(dl(as.character(mt$grp2)), levels=dl(levels(mt$grp2)))
+ggplot(mt, aes(mort_pct, grp2, fill=grp2)) + geom_col(width=.55) +
+  geom_text(aes(label=sprintf("%.1f%%", mort_pct)), hjust=-0.1, size=3.2, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(GREY,RED), guide="none") + scale_x_continuous(expand=expansion(mult=c(0,.16))) +
+  labs(x="% with a recorded death", y=NULL) + th()
+```
+
+```{r}
+#| label: fig-mort-year
+#| fig-cap: "**Deaths in hospital are few in every year, and the weighted number varies with the sample.** Weighted deaths in hospital by year, with the number above each bar. Unit: deaths in hospital, weighted. The figure counts deaths in hospital only. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4
+# Figure F1b: in-hospital deaths per year. Reads A$mort_inhosp; adds sheet F1_mortality_year to outputs/tables_en.xlsx.
+my <- A$mort_inhosp
+addXL("F1_mortality_year", my)
+ggplot(my, aes(yr, wt_deaths)) + geom_col(fill=NAVY, width=.7) +
+  geom_text(aes(label=fmt(wt_deaths)), vjust=-0.5, size=2.6, color=NAVY, fontface="bold") +
+  yrx() + scale_y_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x=NULL, y="Deaths in hospital (weighted)") + th()
+```
+
+### Continuity of care {#sec-rq6-retention}
+
+```{r}
+#| label: f1-retention
+#| results: asis
+# Text: mean years of contact, share of patients with contacts in three or more years. Reads A$retention; writes nothing.
+rt2 <- A$retention
+cat(sprintf("**A fifth of the patients have contacts in three or more distinct years.** The patients have contacts in a mean of %.1f years, and %.1f%% have contacts in three or more years. The figures are lower bounds of continuity, because the one per cent sample has entry and exit of members and the recorded deaths are incomplete.\n", rt2$mean_years, rt2$pct_ge3yr))
+```
+
+### Other diseases {#sec-rq6-comorbid}
+
+**Infection codes are recorded for `r N$cm_inf$text` of the patients, and each of the diseases that iron overload may cause is recorded for a small share.** Diabetes is recorded for `r N$cm_dm$text` of the patients, heart failure for `r N$cm_hf$text`, ischaemic heart disease for `r N$cm_ihd$text` and kidney disease for `r N$cm_ckd$text` (@fig-comorbid). The denominator is all `r N$n_pat$text` patients, including `r N$n_fktp_only$text` seen only in primary care with no hospital diagnosis, so the shares are lower bounds (Appendix A.1). Among the `r N$cc_n$text` hospital patients with a usable value in each of five groups of diseases, `r N$cc0$text` have none of the five, `r N$cc1$text` have one, `r N$cc2$text` have two and `r N$cc3$text` have three or more (@fig-comorbid-count). The count excludes the `r N$cc_unc$text` other patients without a usable diagnosis field.
+
+```{r}
+#| label: fig-comorbid
+#| fig-cap: "**Diabetes, heart failure, ischaemic heart disease and kidney disease are the most common of the other diseases that iron overload may cause.** Share of all patients with a code of the disease in the first diagnosis field or in the list of secondary diagnoses of a hospital claim. Unit: per cent of patients in the sample. The group of infection codes (A and B codes), recorded for about a third of the patients, is left out of the figure because the group is not a single disease. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure G1: comorbidities typical of iron overload. Reads A$comorbid; adds sheet G1_comorbid to outputs/tables_en.xlsx.
+cm <- A$comorbid |> filter(!komorbid %in% c("Infeksi (A/B)","Infection (A/B)")) |> arrange(desc(n_pts)) |> mutate(komorbid=fct_reorder(komorbid, n_pts))
+addXL("G1_comorbid", A$comorbid)
+cm$komorbid <- factor(dl(as.character(cm$komorbid)), levels=dl(levels(cm$komorbid)))
+ggplot(cm, aes(pct, komorbid, fill=pct)) + geom_col(width=.72) +
+  geom_text(aes(label=sprintf("%.1f%%", pct)), hjust=-0.1, size=2.9, color=NAVY, fontface="bold") +
+  scale_fill_gradient(low=BLUE, high=NAVY, guide="none") + scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="% of patients", y=NULL) + th()
+```
+
+```{r}
+#| label: fig-comorbid-count
+#| fig-cap: "**Three of every four hospital patients carry none of the five groups of other diseases.** Share of the hospital patients by the number of groups among heart failure, diabetes, liver disease, endocrine disorder and gallstones. Unit: per cent of hospital patients with a usable value in every group. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+# Figure G1b: number of comorbidity groups per patient. Reads A$comorbid_count, A$comorbid_unclassified; adds sheet G2_comorbid_count to outputs/tables_en.xlsx.
+cc <- A$comorbid_count
+addXL("G2_comorbid_count", cc)
+ggplot(cc, aes(n_komorbid, pct, fill=n_komorbid)) + geom_col(width=.62) +
+  geom_text(aes(label=sprintf("%.1f%%", pct)), vjust=-0.5, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(TEAL,BLUE,AMBER,RED), guide="none") + scale_y_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="Number of groups of other diseases", y="% of hospital patients") + th()
+```
+
+## RQ7: What do the claims cost JKN? {#sec-rq7}
+
+### Spending each year and for each patient {#sec-rq7-total}
+
+**The verified amount of the hospital claims was IDR `r N$cost15$text` billion in 2015 and IDR `r N$cost24$text` billion in 2024, and IDR `r N$cost_total_tn$text` trillion over the ten years.** The amount was lowest in 2021, at IDR `r N$cost21$text` billion, and the transfusion package accounted for `r N$tfshare17$text` of the amount in 2017 and `r N$tfshare24$text` in 2024 (@fig-cost-year). The mean cost per patient-year was IDR `r N$cpp15$text` million in 2015 and IDR `r N$cpp24$text` million in 2024. The median was IDR `r N$cppmed24$text` million in 2024 and the 90th percentile was IDR `r N$cppp90_24$text` million (@fig-cost-pt). The mean cost per patient-year exceeds IDR 10 million in every year.
+
+```{r}
+#| label: fig-cost-year
+#| fig-cap: "**The verified amount of the hospital claims was between IDR 558 billion and IDR 750 billion a year, and the transfusion package carried a growing part.** Weighted verified amount of the hospital claims by year, for all claims and for the claims with a transfusion package. Unit: billion IDR, weighted. The transfusion package can be identified from 2017 only. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount (FKL48); weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure H1: JKN spend per year, all and transfusion. Reads A$cost_year, A$tf_cost_year; adds sheet H1_cost_year to outputs/tables_en.xlsx.
+cy <- A$cost_year; tfc <- A$tf_cost_year
+addXL("H1_cost_year", cy)
+cm2 <- cy |> select(yr, total_bil_idr) |> left_join(tfc |> select(yr, tf_bil), by="yr")
+cml <- cm2 |> tidyr::pivot_longer(-yr, names_to="seri", values_to="bil") |>
+  mutate(seri=recode(seri, total_bil_idr="All hospital claims", tf_bil="Claims with a transfusion package (2017 onward)"))
+ggplot(cml, aes(yr, bil, fill=seri)) + geom_col(position="dodge", width=.72) +
+  scale_fill_manual(values=c(NAVY,TEAL), name=NULL) + yrx() + scale_y_continuous(expand=expansion(mult=c(0,.1))) +
+  labs(x=NULL, y="Billion IDR (weighted)") + th()
+```
+
+```{r}
+#| label: fig-cost-pt
+#| fig-cap: "**The mean cost for a patient-year was above IDR 23 million in every year, and the costliest tenth of the patient-years cost more than IDR 60 million.** Mean (navy line) and 90th percentile (dashed red line) of the verified amount of the hospital claims of a patient in a year. Unit: million IDR for each patient-year, in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount (FKL48)."
+#| fig-width: 8
+#| fig-height: 4.1
+# Figure H1b: cost per patient-year, mean and 90th percentile. Reads A$cost_per_pt; adds sheet H1_cost_per_pt to outputs/tables_en.xlsx.
+cp <- A$cost_per_pt |> mutate(mean_juta=mean_cost_per_pt/1e6, p90_juta=p90_cost_per_pt/1e6)
+addXL("H1_cost_per_pt", A$cost_per_pt)
+ggplot(cp, aes(yr)) +
+  geom_line(aes(y=mean_juta), color=NAVY, linewidth=1) + geom_point(aes(y=mean_juta), color=NAVY, size=2) +
+  geom_line(aes(y=p90_juta), color=RED, linewidth=.9, linetype="22") + geom_point(aes(y=p90_juta), color=RED, size=1.8) +
+  geom_text(aes(y=mean_juta, label=sprintf("%.0f", mean_juta)), vjust=1.7, size=2.5, color=NAVY, fontface="bold") +
+  geom_text(aes(y=p90_juta, label=sprintf("%.0f", p90_juta)), vjust=-0.9, size=2.5, color=RED, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,max(cp$p90_juta)*1.15)) +
+  labs(x=NULL, y="Million IDR per patient-year") + th()
+```
+
+### Spending by service and concentration of spending {#sec-rq7-composition}
+
+**Inpatient claims carry `r N$cat_inp$text` of the amount, outpatient claims carry `r N$cat_out$text` and the transfusion package carries `r N$cat_tf$text`, and the costliest tenth of the patients carries `r N$par10$text` of the amount.** The shares are based on the verified amount over the ten years. The transfusion package can be identified only from 2017, so the transfusion share is a lower bound for the share of transfusion care (@fig-cost-cat, Appendix A.1). The costliest 1% of patients account for `r N$par1$text` of the amount, the costliest 5% for `r N$par5$text` and the costliest 20% for `r N$par20$text` (@fig-pareto).
+
+```{r}
+#| label: fig-cost-cat
+#| fig-cap: "**Inpatient and outpatient claims without a transfusion package carry most of the amount.** Weighted verified amount of the hospital claims over 2015 to 2024 by service category. Unit: billion IDR, weighted. The category 'Transfusion package' covers 2017 to 2024, because the package text of 2015 and 2016 is a number. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount (FKL48); weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure H2: spend by service category. Reads A$cost_setting; adds sheet H2_cost_setting to outputs/tables_en.xlsx.
+cs2 <- A$cost_setting |> filter(!(n_claims > 0 & n_claims < 10), !(kategori == "Splenektomi/limpa" & A$splen_ever$n_pts < 10)) |> mutate(kategori=fct_reorder(kategori, total_bil_idr))   # rule of 10: spending of fewer than 10 claims or patients (spleen procedure) is not drawn
+addXL("H2_cost_setting", A$cost_setting)
+cs2$kategori <- factor(dl(as.character(cs2$kategori)), levels=dl(levels(cs2$kategori)))
+ggplot(cs2, aes(total_bil_idr, kategori, fill=kategori)) + geom_col(width=.66) +
+  geom_text(aes(label=sprintf("%.0f", total_bil_idr)), hjust=-0.08, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(NAVY,BLUE,TEAL,GREY), guide="none") + scale_x_continuous(expand=expansion(mult=c(0,.16))) +
+  labs(x="Billion IDR (weighted)", y=NULL) + th()
+```
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**The costliest tenth of the patients carries two thirds of the amount.** Share of the weighted verified amount carried by the costliest 1, 5, 10 and 20 per cent of the patients. Unit: per cent of the amount. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount (FKL48); weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.1
+# Figure H2b: share of spend by the costliest patients. Reads A$pareto; adds sheet H2_pareto to outputs/tables_en.xlsx.
+pa <- A$pareto |> mutate(lab=paste0("Top ",top_pct,"%"), lab=factor(lab, levels=paste0("Top ",top_pct,"%")))
+addXL("H2_pareto", A$pareto)
+levels(pa$lab) <- paste0("Costliest ", A$pareto$top_pct, "%")
+ggplot(pa, aes(lab, spend_share, fill=lab)) + geom_col(width=.6) +
+  geom_text(aes(label=sprintf("%.1f%%", spend_share)), vjust=-0.5, size=3.2, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(RED,AMBER,BLUE,NAVY), guide="none") + scale_y_continuous(limits=c(0,100), expand=expansion(mult=c(0,.08))) +
+  labs(x="Patients ranked by the verified amount", y="% of the total amount") + th()
+```
+
+### Packages with the highest amount {#sec-rq7-cbg}
+
+**The package for chronic outpatient care and the transfusion package carry the highest amounts among the packages with a text.** The package of chronic small diseases carries IDR `r N$cbg1$text` billion and the transfusion package carries IDR `r N$cbg2$text` billion (@tbl-cbg). The numeric codes in the table identify packages in claims from 2015 and 2016, before the text was recorded. One package may appear in several rows, because the recorded package text can vary in spelling (Appendix A.1).
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "The 12 packages with the highest weighted verified amount. Unit: claims in the sample; billion IDR, weighted; IDR per claim in the sample"
+# Table H3: the twelve INA-CBG packages with the largest spend. Reads A$cbg_top; adds sheet H3_cbg_top to outputs/tables_en.xlsx.
+cb <- A$cbg_top |> head(12)
+addXL("H3_cbg_top", A$cbg_top)
+gt(cb) |>
+  cols_label(cbg="INA-CBG package text or code", n_claims="Claims (sample)", total_bil_idr="Amount (billion IDR)", mean_cost="Mean for each claim (IDR)") |>
+  fmt_number(columns=n_claims, decimals=0, use_seps=TRUE) |> fmt_number(columns=total_bil_idr, decimals=2) |>
+  fmt_number(columns=mean_cost, decimals=0, use_seps=TRUE) |>
+  data_color(columns=total_bil_idr, colors=scales::col_numeric(c("#eef2ff","#1e3a5f"),domain=NULL)) |> gfmt()
+```
+
+*Note.* Claim counts are unweighted in the sample, and the amount is weighted by PSTV15. A claim counts when the verified amount is above zero. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount (FKL48).
+
+### Claimed and verified amount {#sec-rq7-claimed}
+
+**The claimed and the verified amounts of the hospital claims are almost the same in the sample.** The amounts differ on `r N$fkl_ndiff$text` of the `r N$n_hosp_claims$text` claims and the difference is less than `r N$fkl_pct$text` of the claimed amount over the ten years (@tbl-claimed-verified). Summing the claimed amount instead of the verified amount would change each cost figure by less than `r N$cost_maxchg$text`.
+
+```{r}
+#| label: tbl-claimed-verified
+#| tbl-cap: "Claimed and verified amount of the hospital claims by year. Unit: claims in the sample; billion IDR, weighted"
+# Table H.3a: claimed (FKL47) and verified (FKL48) spending of the hospital claims by year, and every cost figure that changed from the claimed to the verified amount.
+# Reads A$cost_claimed_verified and the old and new figures made in R/05_load.R; adds sheets H3a_claimed_verified and H0_old_new_fkl47_fkl48 to outputs/tables_en.xlsx.
+cv <- A$cost_claimed_verified
+addXL("H3a_claimed_verified", cv)
+addXL("H0_old_new_fkl47_fkl48", data.frame(figure = names(old_f), claimed_fkl47 = unname(old_f), verified_fkl48 = unname(new_f),
+                                           changed = unname(rel_chg > 0)))
+gt(cv) |>
+  cols_label(period="Year", claims_claimed="Claims with a claimed amount", claims_verified="Claims with a verified amount",
+             claimed_bil="Claimed amount (billion IDR)", verified_bil="Verified amount (billion IDR)",
+             verified_pct_of_claimed="Verified as % of claimed") |>
+  fmt_number(columns=c(claims_claimed, claims_verified), decimals=0, use_seps=TRUE) |>
+  fmt_number(columns=c(claimed_bil, verified_bil), decimals=1, use_seps=TRUE) |>
+  fmt_number(columns=verified_pct_of_claimed, decimals=1) |> gfmt()
+```
+
+*Note.* A claim counts in a column when the amount is above zero. The 'All years' row uses unrounded claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+## RQ8: Are the patients served equally across membership segments? {#sec-rq8}
+
+### Patients served by segment {#sec-rq8-rate}
+
+**Members of the informal self-paying segment (PBPU) were served at `r N$seg_pbpu$text` per 100,000 members, and members of the two subsidised segments at `r N$seg_apbd$text` and `r N$seg_apbn$text`.** The rate was `r N$seg_ppu$text` per 100,000 members in the formal-sector segment (PPU) and `r N$seg_bp$text` in the non-worker segment (BP) (@fig-ses). Each rate divides the weighted number of patients over ten years by the segment's weighted members. For the transfusion package, the gradient is steeper, with PBPU at `r N$tfseg_pbpu$text` per 100,000 members and PBI APBN at `r N$tfseg_apbn$text`, `r N$tfseg_ratio$text` times lower (@fig-ses-tf).
+
+```{r}
+#| label: fig-ses
+#| fig-cap: "**Members who pay their own contribution were served at more than three times the rate of subsidised members.** Weighted patients served over ten years per 100,000 members of each membership segment. Unit: patients per 100,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure I1: served rate per 100,000 by membership segment. Reads A$ses_gradient; adds sheet I3_ses_gradient to outputs/tables_en.xlsx.
+sg <- A$ses_gradient |> mutate(segmen=fct_reorder(segmen, rate_per100k))
+addXL("I3_ses_gradient", A$ses_gradient |> select(segmen,pbi,thal_wt,genpop_wt,rate_per100k))
+sg$segmen <- factor(dl(as.character(sg$segmen)), levels=dl(levels(sg$segmen))); sg$pbi <- dl(sg$pbi)
+ggplot(sg, aes(rate_per100k, segmen, fill=pbi)) + geom_col(width=.66) +
+  geom_text(aes(label=sprintf("%.1f", rate_per100k)), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(c(AMBER,NAVY), dl(c("PBI (subsidised)","Non-PBI"))), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="Patients served per 100,000 members of the segment", y=NULL) + th()
+```
+
+```{r}
+#| label: fig-ses-tf
+#| fig-cap: "**The gradient across segments is steeper for patients with a transfusion package.** Weighted patients with a transfusion package over ten years per 100,000 members of each membership segment. Unit: patients per 100,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure I1b: transfusion served rate per 100,000 by membership segment. Reads A$ses_gradient_tf; adds sheet I3_ses_gradient_tf to outputs/tables_en.xlsx.
+sgt <- A$ses_gradient_tf |> mutate(segmen=fct_reorder(segmen, rate_per100k))
+addXL("I3_ses_gradient_tf", A$ses_gradient_tf |> select(segmen,pbi,tf_wt,genpop_wt,rate_per100k))
+sgt$segmen <- factor(dl(as.character(sgt$segmen)), levels=dl(levels(sgt$segmen))); sgt$pbi <- dl(sgt$pbi)
+ggplot(sgt, aes(rate_per100k, segmen, fill=pbi)) + geom_col(width=.66) +
+  geom_text(aes(label=sprintf("%.1f", rate_per100k)), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(c(AMBER,NAVY), dl(c("PBI (subsidised)","Non-PBI"))), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="Patients with a transfusion package per 100,000 members of the segment", y=NULL) + th()
+```
+
+### Inverse care law and concentration index {#sec-rq8-icl}
+
+```{r}
+#| label: i2-equity-text
+#| results: asis
+# Text: inverse care law ratios and the concentration index, from the canonical segment labels. Reads the objects ci and icl of R/08_equity.R and writes sheet I4_inverse_care_law to outputs/tables_en.xlsx.
+ci_str <- if(is.na(ci$CI)) "NA" else sprintf("%.3f", ci$CI)
+cat(sprintf("**Members who are not subsidised are served %.2f times as often as subsidised members, and the informal self-paying segment is served %.2f times as often as the mean of the subsidised segments.** The weighted rate of the segments that are not subsidised is %.1f patients per 100,000 members and the weighted rate of the subsidised segments is %.1f. The concentration index is %s, a positive value that means the patients served are concentrated in the segments that the order places higher, with the order assumed (@sec-methods-equity). The disease is inherited, so the gradient does not follow need, and the pattern is the one that the inverse care law describes [@hart1971]. The claims cannot say whether the gradient comes from enrolment when ill, from access to diagnosis or from access to hospitals.\n", icl$icl_aggregate, icl$icl_pbpu, icl$r_nonpbi, icl$r_pbi, ci_str))
+addXL("I4_inverse_care_law", data.frame(measure=c("icl_aggregate","icl_pbpu","r_pbi","r_nonpbi","kakwani_ci"),
+  value=c(icl$icl_aggregate, icl$icl_pbpu, icl$r_pbi, icl$r_nonpbi, ci$CI)))
+```
+
+The concentration index uses membership segment as a proxy of income, in a fixed order from the central subsidised segment to non-workers. The claims lack household wealth data, so the index measures concentration across segments only. A concentration index based on wealth would need household survey data.
+
+### Admission by segment {#sec-rq8-chisq}
+
+**The association between the segment and admission is weak among the patients, so the inequality lies in who is served and less in the intensity of care.** The test of membership segment and whether a patient was ever admitted gives a chi-square of `r N$chi$text` with 4 degrees of freedom and a probability of `r N$chi_p$text`, and Cramér's V is `r N$cramer$text` (@tbl-chisq). The share of patients ever admitted ranges from `r N$adm_min$text` to `r N$adm_max$text` across the segments.
+
+```{r}
+#| label: tbl-chisq
+#| tbl-cap: "Patients ever admitted to hospital by membership segment, with the chi-square test and Cramér's V. Unit: patients in the sample; per cent of weighted patients"
+# Table I3: chi-square and Cramer V test of the segment gradient. Reads the objects i6, i6_chi and i6_cramer of R/08_equity.R; adds sheet I5_ses_gradient_test to outputs/tables_en.xlsx.
+addXL("I5_ses_gradient_test", i6)
+i6 |> mutate(seg_lab = dl(seg_lab)) |> gt() |>
+  cols_label(seg_lab="Membership segment", n="Patients (sample)", pct_inp="Patients ever admitted (%)") |>
+  fmt_number(columns=n, decimals=0, use_seps=TRUE) |> fmt_number(columns=pct_inp, decimals=1) |> gfmt()
+```
+
+*Note.* Chi-square (`r N$chi_df$text` degrees of freedom) `r N$chi$text`, probability `r N$chi_p$text`, Cramér's V `r N$cramer$text`, from unweighted patient counts. The share ever admitted is weighted by PSTV15. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Age-standardised rates by segment {#sec-rq8-agestd}
+
+**The gradient remains after the rates are standardised for age.** The age-standardised rate is `r N$as_pbpu$text` per 100,000 members in PBPU, `r N$as_ppu$text` in PPU and `r N$as_apbn$text` and `r N$as_apbd$text` in the two subsidised segments (@fig-agestd). The non-worker segment's rate rises from `r N$crude_bp$text` to `r N$as_bp$text` after standardisation, because `r N$bp_60$text` of the segment's members are aged 60 years or more and few patients are in the age group. The non-worker segment's rate is based on `r N$bp_n$text` patients in the sample.
+
+```{r}
+#| label: fig-agestd
+#| fig-cap: "**The segments that are not subsidised remain above the subsidised segments after age standardisation.** Weighted patients served over ten years per 100,000 members of each segment, directly standardised to the age structure of all members of the sample. Unit: patients per 100,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure I4: age-standardised served rate by segment. Reads A$age_std_seg; adds sheet I7_age_standardised to outputs/tables_en.xlsx.
+asg <- A$age_std_seg |> mutate(segmen=fct_reorder(segmen, age_std_rate))
+addXL("I7_age_standardised", A$age_std_seg |> select(segmen,pbi,crude_rate,age_std_rate))
+asg$segmen <- factor(dl(as.character(asg$segmen)), levels=dl(levels(asg$segmen))); asg$pbi <- dl(asg$pbi)
+ggplot(asg, aes(age_std_rate, segmen, fill=pbi)) + geom_col(width=.66) +
+  geom_text(aes(label=sprintf("%.1f", age_std_rate)), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(c(AMBER,NAVY), dl(c("PBI (subsidised)","Non-PBI"))), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="Age-standardised patients served per 100,000 members", y=NULL) + th()
+```

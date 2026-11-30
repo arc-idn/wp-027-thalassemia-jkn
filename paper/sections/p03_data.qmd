@@ -1,0 +1,36 @@
+# Data {#sec-data}
+
+## Source {#sec-data-sources}
+
+The sole source was the BPJS Kesehatan Sample Data, a one per cent sample of households enrolled in JKN (the regular sample). The three parts of the research release are the membership file, hospital claims (FKRTL) and primary-care claims (FKTP) [@fatimah2025]. The sample counts `r N$n_members$text` members. Individual PSTV15 weights project the sample to the national membership. Estimates are weighted except for reported sample counts. The weighted membership file totals `r N$w_members$text` million people, above the `r N$djsn24$text` million members the national social security council reported for 2024, so rates using the weighted file as the denominator are lower than rates using the council total.
+
+The analysis used a single extract from the sample. The extract includes all `r N$n_hosp_claims$text` hospital claims from 2015 to 2024 for people with a D56, D57 or D58 code in any diagnosis field, plus `r N$n_fktp_claims$text` primary-care claims with any of the three codes. The extract includes membership records for the same people and a membership table for all sample members. The extract incorporates no analytical decisions. The analysis uses the extracted records for cleaning and to produce the tables. The national surveys held by the institute for 2018 and 2023 measure haemoglobin concentration but do not measure haemoglobin disorders, so the paper uses no survey source.
+
+## Cohort and definitions {#sec-data-defs}
+
+A **thalassaemia patient** is a member with at least one claim carrying the code D56 (thalassaemia), D57 (sickle-cell disorders) or D58 (other hereditary haemolytic anaemias) in 2015 to 2024. A hospital claim qualifies if the first three characters of any admission, primary or secondary diagnosis field (FKL15A, FKL16, FKL17A, FKL18) match one of the three codes or if the list of secondary diagnoses (SDX) contains one of the three codes. A primary-care claim qualifies if the diagnosis field (FKP15) starts with one of the three codes. The cohort holds `r N$n_pat$text` patients, with `r N$n_hosp_pts$text` having a hospital claim and `r N$n_fktp_pts$text` having a primary-care claim, and `r N$n_both_pts$text` patients appear in both groups. The cohort represents `r N$wt_pat$text` weighted patients over the ten years. A patient belongs to the diagnostic group thalassaemia (D56) if any of the patient's claims carries D56 and to the group of the other hereditary haemolytic anaemias (D57 and D58) otherwise.
+
+A **contact** is a hospital claim with one of the three codes, a transfusion package or a spleen procedure, or a primary-care claim with one of the three codes. The **transfusion package** is a hospital claim whose INA-CBG package text contains the Indonesian word for transfusion, and the **spleen procedure** is a claim whose package text contains the Indonesian word for spleen or the word splenectomy. The package text names the INA-CBG group that paid the claim and is available from 2017 (@sec-data-checks). A **patient-year with frequent transfusion** has eight or more transfusion packages, a threshold representing one transfusion every 6.5 weeks or more often, and the analysis classifies a patient with such a patient-year as a **transfusion-dependent patient**. The **verified amount** of a claim is the field FKL48, the amount verified by BPJS Kesehatan, and the analysis keeps only claims with an amount above zero.
+
+A **served patient** is a patient with at least one contact in a year, counted once in the year. The **served rate** divides the weighted number of patients by national scheme membership in the same year, using the totals of the national social security council (`r N$djsn15$text` million in 2015 and `r N$djsn24$text` million in 2024). Rates by province, island and segment divide the weighted number of patients over the ten years by the weighted members of the sample, so each rate is a cumulative proportion of members. A **new patient** has a first contact in the year and is counted from 2016 because contacts in 2015 cannot show whether the patient was already known. Age is defined as the patient's age in the year of first contact, and a **child** is a patient younger than 18 years. The **comorbid groups** are the diseases listed in @sec-rq6, read from the first diagnosis field and the list of secondary diagnoses in the patients' hospital claims.
+
+## What the data checks found {#sec-data-checks}
+
+**The main diagnosis, the package text and the referral number are missing in the first years, so dependent series start later.** The first diagnosis field (FKL15A) is empty in all hospital claims of 2015 and 2016 and in `r N$empty17$text` and `r N$empty18$text` of the claims of 2017 and 2018, so the case definition reads all five diagnosis fields (@tbl-fields). The package text contains only a numeric code in all claims in 2015 and 2016 and in `r N$num17$text` of claims in 2017, so the transfusion and spleen series start in 2017. The referral number is empty in all claims of 2015 and 2016 and in `r N$ref_empty17$text` of the claims of 2017, and the referral number is empty in `r N$ref_empty24$text` of the claims of 2024, so the share of claims with a recorded referral cannot be read before 2018 and is a lower bound of the referrals after 2018.
+
+```{r}
+#| label: tbl-fields
+#| tbl-cap: "Share of the hospital claims of the patients with an empty field, by year of the claim"
+# Table: share of hospital claims with an empty first diagnosis field, a numeric package text and an empty referral number, by year. Reads the checks of R/10_checks.R; writes outputs/tables/check_empty.csv.
+tab(CK$empty, digits = 1, format.args = list(big.mark = ","))
+```
+
+*Note.* The table includes all hospital claims for patients with a hospital claim. The first diagnosis field is FKL15A, the package text is FKL19A and the referral number is FKP02. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**The amounts claimed and verified are the same for all but `r N$fkl_ndiff$text` of the `r N$n_hosp_claims$text` hospital claims.** The claimed amount (FKL47) and the verified amount (FKL48) differ for `r N$fkl_ndiff$text` claims, so the paper's cost figures differ from figures based on the claimed amount by less than `r N$fkl_pct$text` of the total (@tbl-claimed-verified).
+
+**Three arithmetic checks of the tables agree.** Patient counts across strata add up to the cohort total, the weighted count is at least the sample count in each stratum, and the shares for each patient characteristic sum to about 100 per cent.
+
+**A few patients lack a province, a segment or an age.** The membership file has no province for `r N$prov_na$text` of the `r N$n_pat$text` patients and records neither segment nor age for the same patients. Patients with missing province, segment or age count toward the totals but are excluded from rates by province and segment. The calculation of the share of children counts patients with missing age as adults (@sec-rq2).
+
+**The package text spells one package in several ways.** Different spacing and punctuation appear in the text for one package, so the table of packages with the highest amount lists the same package in several rows (Appendix A.1). The tables retain the text as recorded.

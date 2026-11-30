@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Thalassaemia in National Health Insurance, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/27/"
+repository-code: "https://github.com/arc-idn/wp-027-thalassemia-jkn"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Thalassaemia is an inherited haemoglobin disorder whose severe forms require lifelong regular blood transfusion. In Indonesia, on the thalassaemia belt, about 3.0% to 10.0% of the population carry beta-thalassaemia (Wahidiyat et al., 2022). The national health insurance scheme, Jaminan Kesehatan Nasional (JKN), pays for transfusion and iron chelation, but little is known from JKN claims about how many patients with thalassaemia and other hereditary haemolytic anaemias the scheme serves, who the patients are, how much transfusion care patients receive, what care costs, or whether patients are served equally across membership segments. The analysis described patients served by JKN from 2015 to 2024 and addressed eight research questions on patient numbers and profiles, geography, transfusion care, place of care, hospital stays, deaths, other diseases, costs and equity."
+keywords:
+  - "JKN Services"
+  - "transfusion dependency"
+  - "catastrophic disease"
+  - "iron chelation"
+  - "JKN"
+  - "equity"
+preferred-citation:
+  type: report
+  title: "Thalassaemia in National Health Insurance, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "27"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/27/"
+  license: CC-BY-4.0

@@ -1,0 +1,60 @@
+# Methods {#sec-methods}
+
+## Design and units of analysis {#sec-methods-design}
+
+The study is a descriptive analysis of claims. The analysis does not estimate exposure effects and treats group differences as associations. The three units of analysis appear by name in exhibit captions. A **patient** is a person counted once. The analysis uses patients as the unit for the number of patients served, the patient profile, geography, deaths, concentration of spending and equity measures. A **claim or contact** is one service, and one patient may have many. The analysis uses claims or contacts to measure the volume of care, transfusion packages, referrals, packages and cost. An **inpatient episode** is one hospital admission. Length of stay and case fatality use the inpatient episode as the unit.
+
+## Weighting and rates {#sec-methods-weights}
+
+Every count in the paper is the sum of the PSTV15 weights for patients or claims. The weights project the sample to the national membership of JKN. The annual served rate is the weighted number of patients in the year per 100,000 members of the national scheme. The denominator uses the annual membership totals reported by the national social security council. Rates by province, island and membership segment divide the weighted number of patients over ten years by the weighted members of the sample, so each rate is the proportion of members ever served, expressed per 100,000 members. A cumulative rate spans multiple years, and the analysis makes no comparisons between cumulative and annual rates. The paper shows a provincial rate only where the sample includes at least 30 patients, because a single patient shifts a rate based on fewer patients.
+
+## Transfusion, splenectomy and monitoring {#sec-methods-transfusion}
+
+The transfusion package is a proxy for transfusion care recorded in claims. The package is the INA-CBG group that paid the hospital claim, and the claims do not count blood units. The transfusion package count per patient-year is the number of transfusion packages for a patient in the year. A patient-year with eight or more packages represents a patient who depends on regular transfusion. The monitoring proxy is the mean number of hospital outpatient contacts per patient-year. The mean includes only patients with at least one outpatient contact in the year because the claims cannot identify drugs for iron chelation. The transfusion and spleen procedure series start in 2017, when the claims record the package text.
+
+## Equity measures {#sec-methods-equity}
+
+The **representation index** divides a group's share of patients by the group's share of sample members, so a value above 1 means the group accounts for a larger share of patients than of members. The **inverse care law ratio** divides the rate of the informal self-paying segment (PBPU) by the simple mean of the rates of the two subsidised segments (PBI APBN and PBI APBD) [@hart1971], and a second ratio divides the weighted rate of all segments that are not subsidised by the weighted rate of the subsidised segments. The analysis computes the **concentration index** of the served rate across the five membership segments in a fixed order, from the central subsidised segment to non-workers, without correction for a bounded outcome [@wagstaff1991]. The analysis assumes a segment order because claims contain no information on household wealth, so the index measures only membership segments. A **chi-square test** and the statistic **Cramér's V** use unweighted patient counts to describe the association between membership segment and the share of patients ever admitted. Each segment's **age-standardised rate** applies the segment's rates for four age bands to the age structure of all sample members.
+
+## Cost and concentration of spending {#sec-methods-cost}
+
+Cost is the amount verified by BPJS Kesehatan (field FKL48), weighted by PSTV15 and expressed in IDR billion in current rupiah, without inflation adjustment. The verified amount covers the whole claim, and every cost figure excludes claims whose verified amount is missing or not above zero. The cost per patient-year adds the verified amounts of the claims of the patient in the year, and the concentration of spending ranks patients by the verified amount of their claims and reports the share of spending held by the top 1, 5, 10 and 20 per cent of patients, each weighted. The analysis groups spending by the claim's package text, so the transfusion package is identified only from 2017.
+
+## Inference {#sec-methods-inference}
+
+The paper reports weighted point estimates with the underlying sample counts and gives no confidence intervals. The one per cent sample is small for a disease with about one thousand patients, and the sample counts in the tables show where an estimate rests on few patients. The test of the segments uses unweighted counts, so the test describes only the sample.
+
+## Assumptions {#sec-methods-assumptions}
+
+@tbl-assumptions lists the assumptions behind the Results and states what each assumption changes.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and what each assumption changes"
+# Table of the assumptions of the analysis. Reads nothing; writes nothing.
+tab(data.frame(
+  No = paste0("A", 1:9),
+  Assumption = c(
+    "The weights PSTV15 project the sample to the national membership",
+    "A claim with the code D56, D57 or D58 in any diagnosis field identifies a patient with an inherited haemolytic anaemia",
+    "A package text that contains the word for transfusion marks a transfusion, and eight or more such packages in a year mark a patient who depends on regular transfusion",
+    "The package text is the group in which the claim was paid, and the group is available from 2017",
+    "The verified amount of a claim is attributed to the disease when any diagnosis field of the claim carries the code",
+    "The other diseases are read from the hospital claims of the patients",
+    "The five membership segments have a fixed order",
+    "The members of each year are the totals of the national social security council, and the members of the cumulative rates are the weighted sample",
+    "The age of a patient is the age in the year of the first contact"),
+  `What the assumption changes` = c(
+    "The weighted members exceed the council total, so rates that divide by the weighted file are lower than rates that divide by the council total",
+    "People who are not diagnosed, not coded or not enrolled are absent, so the number served is a lower bound of the number of people with the disease",
+    "The marker is a proxy of the transfusion care, the claims do not count blood units, and the series starts in 2017",
+    "The transfusion package cannot be identified in 2015 and 2016, so the split of spending by package covers 2017 to 2024 for transfusion (Appendix A.1)",
+    "The amount of a claim for a larger episode is counted as spending on the disease",
+    "Patients seen only in primary care have no information on other diseases, and the shares are lower bounds (Appendix A.1)",
+    "The concentration index is a measure of the segments and not of wealth",
+    "The annual rate and the cumulative rate use different denominators and are not compared",
+    "A patient who was already known before the first contact of the sample is counted as new at the first contact"),
+  check.names = FALSE))
+```
+
+*Note.* The study examines assumptions A4 and A6 using computed figures in Appendix A.1. *Source:* this study.

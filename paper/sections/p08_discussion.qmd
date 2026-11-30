@@ -1,0 +1,57 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-disc-main}
+
+**JKN claims record a growing number of patients with thalassaemia and other hereditary haemolytic anaemias, young patients who receive regular transfusion in hospital outpatient clinics at a high and concentrated cost, and the patients served are spread unequally across membership segments.** JKN served `r N$y24$text` weighted patients in 2024, at `r N$rate24$text` per 100,000 members. Of the patients, `r N$paed_pct$text` were younger than 18 years. Three of every four patients had a hospital contact, and outpatient visits accounted for `r N$set_out$text` of hospital contacts. The share of transfused patients with eight or more packages in a year rose from `r N$dep17$text` in 2017 to `r N$dep24$text` in 2024. The verified amount of hospital claims was IDR `r N$cost24$text` billion in 2024, and the costliest tenth of patients accounted for `r N$par10$text` of the amount over the ten years. Members of the informal self-paying segment were served at `r N$icl_pbpu$text` times the mean rate of the subsidised segments.
+
+## Results by hypothesis {#sec-disc-hypotheses}
+
+@tbl-hypotheses compares the results with the five hypotheses from @sec-framework. Each hypothesis is interpreted as an association in the sample, and none tests a cause.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, the pattern expected in claims, what the claims show and the reading"
+# Table of the five hypotheses with the observed figures of the Results. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Hypothesis = c("H1 Young patients, where the members live", "H2 Regular transfusion", "H3 Care in hospital", "H4 Concentrated spending", "H5 Access by segment"),
+  `Expected in claims` = c(
+    "The share of children among the patients is well above the share among the members, and most patients live on the large islands",
+    "Many transfusion packages for each patient-year, and a rising number of patients with frequent transfusion",
+    "Most patients have a hospital contact, and outpatient visits are most hospital contacts",
+    "A small share of patients carries a large share of the amount, and outpatient care and transfusion carry a large share",
+    "The served proportion differs by segment in a pattern that does not follow need"),
+  `What the claims show` = c(
+    paste0(N$paed_pct$text, " of the patients younger than 18 years against ", N$t1_u18_gp$text, " of the members; ", N$isl_java$text, " of the patients on Java and ", N$isl_sum$text, " on Sumatra"),
+    paste0("Median of ", N$tf_med$text, " packages in a patient-year; ", N$dep17$text, " of transfused patients with eight or more packages in 2017 and ", N$dep24$text, " in 2024"),
+    paste0(N$cov_hosp_any$text, " of the weighted patients with a hospital contact; ", N$set_out$text, " of the hospital contacts outpatient"),
+    paste0("Costliest tenth of the patients ", N$par10$text, " of the amount; inpatient claims ", N$cat_inp$text, ", outpatient claims ", N$cat_out$text, ", transfusion package ", N$cat_tf$text),
+    paste0("Informal self-paying members ", N$icl_pbpu$text, " times the mean of the subsidised segments; Cramér's V of admission ", N$cramer$text)),
+  Reading = c("Supported", "Supported, with the limit of the package text", "Supported", "Supported for the concentration; the link to regular transfusion is not tested, and inpatient claims carry the largest single share", "Supported"),
+  check.names = FALSE))
+```
+
+*Note.* The hypotheses were written after earlier results from the same data were seen. *Source:* this study.
+
+**H1 is supported, and the concentration on Java follows in part the distribution of the members.** Java's representation index is `r N$ri_java$text`, so Java accounts for a larger share of patients than of members, although the Java index is small compared with the index of `r N$ri_u18$text` for the age group under 18 years. The sample is too small to support a rate in most provinces. Adults make up most of the patients served, at `r N$adult_pct$text` of the weighted patients. The adult share is consistent with the reported rise in life expectancy among patients with thalassaemia in Indonesia [@wahidiyat2022].
+
+**H2 is supported for the volume of the care, and the size of the care is a proxy.** The weighted count of transfusion packages rose `r N$tf_fold$text` times from 2017 to 2024. The median patient-year carries `r N$tf_med$text` packages, and `r N$band34$text` of the patient-years carry 13 or more, against the report that `r N$betts_lo$text` to `r N$betts_hi$text` of the patients with transfusion-dependent beta-thalassaemia in high-income countries receive regular transfusions at intervals of 2 to 4 weeks [@betts2020]. The two figures are not comparable because the package is a group of the claim and not a blood unit, a patient-year in the sample may cover part of a year, and the cohort includes patients who do not depend on transfusion.
+
+**H3 is supported for the pathway, and the primary-care records are a separate stream.** Primary care alone was the recorded pathway for `r N$cov_fktp$text` of the weighted patients. The share of hospital claims with a referral number from primary care is a lower bound because most claims before 2018 lack a referral number.
+
+**H4 is supported for the concentration, and the split by service needs a qualification.** The costliest tenth of patients accounts for `r N$par10$text` of the amount, and claims do not show whether patients receiving regular transfusion are among the costliest. Inpatient claims account for the largest single share of the amount, `r N$cat_inp$text`, although admissions account for `r N$set_inp$text` of hospital contacts, because the mean amount per inpatient claim is `r N$inp_out_ratio$text` times the mean per outpatient claim. The transfusion package cannot be identified before 2017, so the share attributed to the package is a lower bound.
+
+**H5 is supported for the membership segments.** The informal self-paying segment is served at `r N$icl_pbpu$text` times the mean rate of the subsidised segments. The gradient is steeper for the transfusion package and remains after age standardisation. Members of the self-paying segment enrol by choice, so enrolment after disease onset is one possible explanation for part of the gradient, and claims cannot test the explanation. Among patients, the association between membership segment and admission is weak (Cramér's V of `r N$cramer$text`).
+
+## Comparison with other studies {#sec-disc-others}
+
+**Claims record the pattern of care described in the literature for severe thalassaemia, with regular transfusion, a long course of care and a high cost.** Regular transfusion and iron chelation are the basis of care for severe thalassaemia [@taher2018; @farmakis2022]. The claims show transfusion packages rising to `r N$tf24$text` weighted claims in 2024. The complications that the registry of one hospital in Indonesia reported, cardiomyopathy and diabetes mellitus among the complications [@sari2024], appear in the claims as heart failure in `r N$cm_hf$text` of the patients and diabetes in `r N$cm_dm$text`, and the comparison is one of the type of disease and not of the size. The claims cannot show the iron burden or the chelation.
+
+**The estimate of births with severe disease in the literature cannot be compared with the number of patients served.** The published estimate is about `r N$wah_births$text` babies born each year with beta-thalassaemia major [@wahidiyat2022], and the number of patients served is `r N$y24$text` in 2024. The birth estimate and patient count differ in disease, age and period; the comparison is one of orders of magnitude. Claims describe diagnosed and enrolled patients, and the literature on prevention in Indonesia describes occasional screening and weak regulation [@wahidiyat2021; @susanah2022], so claims cannot show the number of carriers or of undiagnosed affected people.
+
+## Limitations {#sec-disc-limits}
+
+**The most important limit is the incomplete coverage of people with the disease, as claims record only diagnosed and enrolled patients.** The number of patients is a lower bound. The sample includes about one thousand patients, and the paper reports no confidence intervals. As @tbl-assumptions shows, the weights exceed the national total by `r N$w_excess$text`, the transfusion package is a proxy available from 2017, and the verified amount applies to the whole claim. The analysis reads diagnoses of other diseases from hospital claims only and assumes the order of the segments. Rates by province, island and segment are cumulative proportions and not annual rates. Hospital claims record deaths in hospital, and the membership file records the year of death, so recorded deaths are a lower bound. The data cannot identify the drugs for iron chelation or the type of thalassaemia. The annual rates use the totals of the national social security council as denominators, drawn from an earlier calculation of the same data without recalculation for the paper. The hypotheses were written after earlier results from the same data were seen.
+
+## Implications for JKN and programme monitoring {#sec-disc-implications}
+
+**Claims are a useful instrument to follow the volume and the cost of the care of thalassaemia, and a poor instrument to follow the quality of the care and the prevention.** Claims show the number of patients, transfusion packages, outpatient visits and the amount. Claims also show where the served proportion is lowest among segments and provinces. Claims do not show whether transfusion keeps haemoglobin at the recommended level, whether patients take iron chelation, or how many carriers are found before pregnancy. Claims would be more informative with four changes to recording. The proposed changes cover package text every year, the chelator and ferritin value in the claim record, the type of thalassaemia in the diagnosis, and a referral number in every referred claim. Monitoring the proportion of members served by segment and province would show where the served proportion is lowest. The paper does not estimate the effect of any of the four changes.
